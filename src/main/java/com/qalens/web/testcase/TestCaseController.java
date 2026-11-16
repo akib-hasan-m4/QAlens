@@ -42,6 +42,24 @@ public class TestCaseController {
                 CaseForm.of(shown.title(), shown.precondition(), shown.priority(), shown.steps()), model);
     }
 
+    /** Side-by-side comparison of version {@code a} (left) and version {@code b} (right). */
+    @GetMapping("/versions/{a}/diff/{b}")
+    String diff(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long caseId,
+                @PathVariable int a, @PathVariable int b, Model model) {
+        model.addAttribute("slug", slug);
+        model.addAttribute("projectId", projectId);
+        model.addAttribute("d", cases.diff(projectId, caseId, a, b));
+        return "case-diff";
+    }
+
+    /** Target of the plain GET compare form, which can only send query parameters. */
+    @GetMapping("/compare")
+    String compare(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long caseId,
+                   @RequestParam int a, @RequestParam int b) {
+        return "redirect:/o/" + slug + "/projects/" + projectId + "/cases/" + caseId
+                + "/versions/" + a + "/diff/" + b;
+    }
+
     /** Saving never edits a row: it appends the next version. */
     @PostMapping
     String save(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long caseId,

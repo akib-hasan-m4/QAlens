@@ -8,6 +8,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -182,6 +183,80 @@ class TestCaseVersioningTest {
                 .andExpect(content().string(not(containsString("Older version"))));
         mvc.perform(get(base() + "/cases/" + tc.getId() + "?version=9").with(viewer))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anyRoleCanCompareTwoVersionsSideBySide() throws Exception {
+        TestCase tc = newCase("Pay with expired card");
+        mvc.perform(caseForm(base() + "/cases/" + tc.getId(), "Pay with expired card is rejected",
+                "a | b\nClick Pay | No charge", userWithRole("TESTER"))).andExpect(status().isFound());
+        String diff = base() + "/cases/" + tc.getId() + "/versions/1/diff/2";
+        for (String role : ROLES) {
+            mvc.perform(get(diff).with(user(userWithRole(role)))).andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Comparing <b>v1</b>")))
+                    .andExpect(content().string(containsString("Pay with expired card is rejected")))
+                    .andExpect(content().string(containsString("id=\"field-title\" data-changed=\"true\"")))
+                    .andExpect(content().string(containsString("id=\"field-priority\" data-changed=\"true\"")))
+                    .andExpect(content().string(containsString("id=\"field-origin\" data-changed=\"false\"")))
+                    .andExpect(content().string(containsString("data-kind=\"SAME\"")))
+                    .andExpect(content().string(containsString("data-kind=\"ADDED\"")))
+                    .andExpect(content().string(containsString("No charge")));
+        }
+        // Reverse order is allowed: the added step now shows as removed.
+        mvc.perform(get(base() + "/cases/" + tc.getId() + "/versions/2/diff/1").with(user(userWithRole("VIEWER"))))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("data-kind=\"REMOVED\"")));
+        // Comparing a version with itself reports no differences.
+        mvc.perform(get(base() + "/cases/" + tc.getId() + "/versions/2/diff/2").with(user(userWithRole("VIEWER"))))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("id=\"diff-identical\"")));
+        // Reading a diff writes nothing.
+        assertThat(versions.findByCaseIdOrderByVersionNoDesc(tc.getId())).hasSize(2);
+    }
+
+    @Test
+    void theCasePageLinksToTheDiffAndTheCompareFormRedirects() throws Exception {
+        TestCase tc = newCase("Linked");
+        var viewer = user(userWithRole("VIEWER"));
+        mvc.perform(get(base() + "/cases/" + tc.getId()).with(viewer))
+                .andExpect(content().string(not(containsString("compare-form"))));
+        mvc.perform(caseForm(base() + "/cases/" + tc.getId(), "Linked v2", "a | b", userWithRole("ADMIN")))
+                .andExpect(status().isFound());
+        mvc.perform(get(base() + "/cases/" + tc.getId()).with(viewer))
+                .andExpect(content().string(containsString("/cases/" + tc.getId() + "/versions/1/diff/2")))
+                .andExpect(content().string(containsString("compare-form")));
+        mvc.perform(get(base() + "/cases/" + tc.getId() + "/compare?a=2&b=1").with(viewer))
+                .andExpect(status().isFound())
+                .andExpect(redirectedUrl(base() + "/cases/" + tc.getId() + "/versions/2/diff/1"));
+    }
+
+    @Test
+    void diffOfUnknownVersionsOrForeignCasesIsNotFound() throws Exception {
+        TestCase tc = newCase("Scoped diff");
+        var viewer = user(userWithRole("VIEWER"));
+        mvc.perform(get(base() + "/cases/" + tc.getId() + "/versions/1/diff/9").with(viewer))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(base() + "/cases/" + tc.getId() + "/versions/0/diff/1").with(viewer))
+                .andExpect(status().isNotFound());
+
+        var admin = fx.user(acme, "ver-diff-admin@acme.test");
+        fx.grant(admin, other, "ADMIN");
+        mvc.perform(get("/o/acme/projects/" + other.getId() + "/cases/" + tc.getId() + "/versions/1/diff/1")
+                .with(user(fx.principal(admin)))).andExpect(status().isNotFound());
+
+        // A non-member of the project cannot see that it exists.
+        var outsider = fx.principal(fx.user(acme, "ver-outsider@acme.test"));
+        mvc.perform(get(base() + "/cases/" + tc.getId() + "/versions/1/diff/1").with(user(outsider)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void hostileTextIsEscapedInTheDiff() throws Exception {
+        TestCase tc = newCase("Plain");
+        mvc.perform(caseForm(base() + "/cases/" + tc.getId(), "<script>alert(1)</script>",
+                "<img src=x onerror=y> | ok", userWithRole("ADMIN"))).andExpect(status().isFound());
+        mvc.perform(get(base() + "/cases/" + tc.getId() + "/versions/1/diff/2").with(user(userWithRole("VIEWER"))))
+                .andExpect(content().string(containsString("&lt;script&gt;")))
+                .andExpect(content().string(not(containsString("<script>alert"))))
+                .andExpect(content().string(not(containsString("<img src=x"))));
     }
 
     @Test

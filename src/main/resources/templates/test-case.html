@@ -63,7 +63,7 @@
     <div class="card">
         <h3>History</h3>
         <table id="case-history">
-            <tr><th>Version</th><th>Title</th><th>Origin</th><th>By</th><th>Saved</th></tr>
+            <tr><th>Version</th><th>Title</th><th>Origin</th><th>By</th><th>Saved</th><th></th></tr>
             <tr th:each="v : ${tc.history}">
                 <td><a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${tc.id},version=${v.versionNo})}"
                        th:text="${'v' + v.versionNo}">v1</a></td>
@@ -71,8 +71,31 @@
                 <td th:text="${v.origin}">MANUAL</td>
                 <td th:text="${v.author}">Someone</td>
                 <td th:text="${#temporals.format(v.createdAt, 'yyyy-MM-dd HH:mm')}">2026-10-25</td>
+                <td><a class="btn s ghost" th:if="${v.versionNo != tc.currentVersionNo}"
+                       th:href="@{/o/{s}/projects/{p}/cases/{id}/versions/{a}/diff/{b}(s=${slug},p=${projectId},id=${tc.id},a=${v.versionNo},b=${tc.currentVersionNo})}"
+                       th:text="${'Compare with v' + tc.currentVersionNo}">Compare with current</a></td>
             </tr>
         </table>
+        <form method="get" id="compare-form" th:if="${#lists.size(tc.history) > 1}"
+              th:action="@{/o/{s}/projects/{p}/cases/{id}/compare(s=${slug},p=${projectId},id=${tc.id})}">
+            <div class="row2">
+                <div class="field">
+                    <label for="compare-a">From</label>
+                    <select id="compare-a" name="a">
+                        <option th:each="v : ${tc.history}" th:value="${v.versionNo}" th:text="${'v' + v.versionNo}"
+                                th:selected="${v.versionNo == tc.currentVersionNo - 1}">v1</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="compare-b">To</label>
+                    <select id="compare-b" name="b">
+                        <option th:each="v : ${tc.history}" th:value="${v.versionNo}" th:text="${'v' + v.versionNo}"
+                                th:selected="${v.versionNo == tc.currentVersionNo}">v2</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" type="submit">Compare versions</button>
+        </form>
     </div>
     <div class="card" th:if="${mayEdit}">
         <h3 th:text="${tc.showingCurrent} ? 'Edit (saves as a new version)' : ${'Restore v' + tc.shown.versionNo + ' (saves as a new version)'}">Edit</h3>

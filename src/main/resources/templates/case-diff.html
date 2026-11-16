@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Compare versions')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'suites')}">
+<main th:with="caseUrl=@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${d.caseId})}">
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/suites(s=${slug},p=${projectId})}">Test suites</a> /
+        <a th:href="@{/o/{s}/projects/{p}/suites/{id}(s=${slug},p=${projectId},id=${d.suiteId})}"
+           th:text="${d.suiteName}">Suite</a> /
+        <a th:href="${caseUrl}" th:text="${'Case #' + d.caseId}">Case</a>
+    </div>
+    <div class="head">
+        <div>
+            <h1 id="diff-title" th:text="${d.to.title}">Title</h1>
+            <div class="sub" id="diff-heading">Comparing <b th:text="${'v' + d.from.versionNo}">v1</b> →
+                <b th:text="${'v' + d.to.versionNo}">v3</b> · Versions are immutable; edits create a new version</div>
+        </div>
+        <a class="btn" th:href="${caseUrl}">Back to case</a>
+    </div>
+
+    <div class="grid">
+        <div>
+            <p class="alert ok" id="diff-identical" th:if="${d.identical}">These two versions have the same content.</p>
+
+            <div class="card">
+                <h3>Fields</h3>
+                <table id="diff-fields">
+                    <tr><th>Field</th>
+                        <th th:text="${'v' + d.from.versionNo}">v1</th>
+                        <th th:text="${'v' + d.to.versionNo}">v3</th></tr>
+                    <tr id="field-title" th:attr="data-changed=${d.titleChanged}">
+                        <td>Title</td>
+                        <td th:classappend="${d.titleChanged} ? 'del'" th:text="${d.from.title}">Old</td>
+                        <td th:classappend="${d.titleChanged} ? 'add'" th:text="${d.to.title}">New</td>
+                    </tr>
+                    <tr id="field-precondition" th:attr="data-changed=${d.preconditionChanged}">
+                        <td>Precondition</td>
+                        <td th:classappend="${d.preconditionChanged} ? 'del'" th:text="${d.from.precondition}">Old</td>
+                        <td th:classappend="${d.preconditionChanged} ? 'add'" th:text="${d.to.precondition}">New</td>
+                    </tr>
+                    <tr id="field-priority" th:attr="data-changed=${d.priorityChanged}">
+                        <td>Priority</td>
+                        <td th:classappend="${d.priorityChanged} ? 'del'" th:text="${d.from.priority}">LOW</td>
+                        <td th:classappend="${d.priorityChanged} ? 'add'" th:text="${d.to.priority}">HIGH</td>
+                    </tr>
+                    <tr id="field-origin" th:attr="data-changed=${d.originChanged}">
+                        <td>Origin</td>
+                        <td th:classappend="${d.originChanged} ? 'del'" th:text="${d.from.origin}">MANUAL</td>
+                        <td th:classappend="${d.originChanged} ? 'add'" th:text="${d.to.origin}">MANUAL</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Steps</h3>
+                <table id="diff-steps">
+                    <tr>
+                        <th>#</th><th>Action</th><th>Expected result</th>
+                        <th>#</th><th>Action</th><th>Expected result</th>
+                    </tr>
+                    <tr th:each="r : ${d.steps}" th:attr="data-kind=${r.kind}">
+                        <th:block th:if="${r.left != null}">
+                            <td th:text="${r.leftNo}">1</td>
+                            <td th:classappend="${r.kind.name() == 'REMOVED' or r.actionChanged} ? 'del'"
+                                th:text="${r.left.action}">Action</td>
+                            <td th:classappend="${r.kind.name() == 'REMOVED' or r.expectedChanged} ? 'del'"
+                                th:text="${r.left.expected}">Expected</td>
+                        </th:block>
+                        <td colspan="3" class="muted" th:if="${r.left == null}">—</td>
+                        <th:block th:if="${r.right != null}">
+                            <td th:text="${r.rightNo}">1</td>
+                            <td th:classappend="${r.kind.name() == 'ADDED' or r.actionChanged} ? 'add'"
+                                th:text="${r.right.action}">Action</td>
+                            <td th:classappend="${r.kind.name() == 'ADDED' or r.expectedChanged} ? 'add'"
+                                th:text="${r.right.expected}">Expected</td>
+                        </th:block>
+                        <td colspan="3" class="muted" th:if="${r.right == null}">—</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h3>Compare</h3>
+                <form method="get" id="compare-form"
+                      th:action="@{/o/{s}/projects/{p}/cases/{id}/compare(s=${slug},p=${projectId},id=${d.caseId})}">
+                    <div class="field">
+                        <label for="a">From</label>
+                        <select id="a" name="a">
+                            <option th:each="v : ${d.history}" th:value="${v.versionNo}" th:text="${'v' + v.versionNo}"
+                                    th:selected="${v.versionNo == d.from.versionNo}">v1</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="b">To</label>
+                        <select id="b" name="b">
+                            <option th:each="v : ${d.history}" th:value="${v.versionNo}" th:text="${'v' + v.versionNo}"
+                                    th:selected="${v.versionNo == d.to.versionNo}">v3</option>
+                        </select>
+                    </div>
+                    <button class="btn" type="submit">Compare</button>
+                </form>
+            </div>
+            <div class="card">
+                <h3>Version history</h3>
+                <table>
+                    <tr th:each="v : ${d.history}">
+                        <td><a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${d.caseId},version=${v.versionNo})}"
+                               th:text="${'v' + v.versionNo}">v1</a>
+                            <span class="badge info" th:if="${v.versionNo == d.currentVersionNo}">current</span></td>
+                        <td class="ver" th:text="${v.author + ' · ' + #temporals.format(v.createdAt, 'yyyy-MM-dd HH:mm')}">Someone</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

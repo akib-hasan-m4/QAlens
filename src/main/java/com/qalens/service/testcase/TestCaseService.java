@@ -72,6 +72,22 @@ public class TestCaseService {
         return new CaseView(tc.getId(), tc.getSuiteId(), suiteName, shown, current.versionNo(), history);
     }
 
+    /** Compares two versions of a case; either number being unknown is a 404. Order is kept as given. */
+    @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER', 'VIEWER')")
+    @Transactional(readOnly = true)
+    public CaseDiffView diff(Long projectId, Long caseId, int fromNo, int toNo) {
+        CaseView view = view(projectId, caseId, null);
+        CaseVersionView from = version(view, fromNo);
+        CaseVersionView to = version(view, toNo);
+        return new CaseDiffView(view.id(), view.suiteId(), view.suiteName(), view.currentVersionNo(), from, to,
+                StepDiff.of(from.steps(), to.steps()), view.history());
+    }
+
+    private static CaseVersionView version(CaseView view, int versionNo) {
+        return view.history().stream().filter(v -> v.versionNo() == versionNo).findFirst()
+                .orElseThrow(ResourceNotFoundException::new);
+    }
+
     @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER')")
     @Transactional
     public Long create(Long projectId, Long suiteId, CaseForm form) {
