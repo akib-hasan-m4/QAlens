@@ -14,4 +14,7 @@ public interface TestCaseRepository extends JpaRepository<TestCase, Long> {
     Optional<TestCase> findInProject(@Param("id") Long id, @Param("projectId") Long projectId);
 
     List<TestCase> findBySuiteIdOrderByIdAsc(Long suiteId);
+
+    @Query("select c from TestCase c, TestSuite s where c.suiteId = s.id and s.projectId = :projectId order by c.id")
+    List<TestCase> findAllInProject(@Param("projectId") Long projectId);
 }

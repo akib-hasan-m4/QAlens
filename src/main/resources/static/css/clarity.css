@@ -112,3 +112,11 @@ main{padding:20px 16px}
 .actions select { width: auto; padding: 4px 8px; font-size: 13px; }
 .check { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; }
 .check input { width: auto; }
+
+/* Plan builder */
+.builder-suite { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; }
+.builder-suite legend { padding: 0 6px; font-weight: 600; font-size: 13px; }
+.builder-suite .check { display: flex; padding: 3px 0; }
+.builder-suite.depth-1 { margin-left: 20px; } .builder-suite.depth-2 { margin-left: 40px; }
+.builder-suite.depth-3 { margin-left: 60px; } .builder-suite.depth-4 { margin-left: 80px; }
+.builder-suite.depth-5 { margin-left: 100px; }

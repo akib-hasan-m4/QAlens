@@ -36,6 +36,10 @@
                    th:classappend="${section == 'requirements'} ? 'on'">Requirements</a>
                 <a th:href="@{/o/{s}/projects/{id}/suites(s=${shell.orgSlug},id=${shell.project.id})}"
                    th:classappend="${section == 'suites'} ? 'on'">Test suites</a>
+                <a th:href="@{/o/{s}/projects/{id}/plans(s=${shell.orgSlug},id=${shell.project.id})}"
+                   th:classappend="${section == 'plans'} ? 'on'">Test plans</a>
+                <a th:href="@{/o/{s}/projects/{id}/milestones(s=${shell.orgSlug},id=${shell.project.id})}"
+                   th:classappend="${section == 'milestones'} ? 'on'">Milestones</a>
                 <h6>Execute</h6>
                 <span class="soon" aria-disabled="true">Test runs <small>soon</small></span>
                 <span class="soon" aria-disabled="true">Defects <small>soon</small></span>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="fields">
+    <div class="field">
+        <label for="name">Name</label>
+        <input class="input" id="name" type="text" th:field="*{name}" maxlength="200" required>
+        <div class="alert err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Invalid</div>
+    </div>
+    <div class="field">
+        <label for="milestoneId">Milestone</label>
+        <select id="milestoneId" th:field="*{milestoneId}">
+            <option value="">No milestone</option>
+            <option th:each="m : ${milestones}" th:value="${m.id}"
+                    th:text="${m.name + (m.completed ? ' (completed)' : '')}">Release 2.4</option>
+        </select>
+    </div>
+</th:block>
+</body>
+</html>

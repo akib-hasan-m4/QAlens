@@ -5,7 +5,10 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import com.qalens.repository.AiCallLogRepository;
 import com.qalens.repository.AppUserRepository;
 import com.qalens.repository.CaseVersionEmbeddingRepository;
+import com.qalens.repository.MilestoneRepository;
+import com.qalens.repository.PlanCaseRepository;
 import com.qalens.repository.ProjectRepository;
+import com.qalens.repository.TestPlanRepository;
 import com.qalens.repository.RequirementLinkRepository;
 import com.qalens.repository.RequirementRepository;
 import com.qalens.repository.TestCaseRepository;
@@ -39,7 +42,8 @@ class ArchitectureTest {
             TestSuiteRepository.class.getName(), TestCaseRepository.class.getName(),
             TestCaseVersionRepository.class.getName(), RequirementLinkRepository.class.getName(),
             AiCallLogRepository.class.getName(), CaseVersionEmbeddingRepository.class.getName(),
-            AppUserRepository.class.getName());
+            AppUserRepository.class.getName(), MilestoneRepository.class.getName(),
+            TestPlanRepository.class.getName(), PlanCaseRepository.class.getName());
 
     private static final Set<String> UNCONSTRAINED_FINDERS =
             Set.of("findById", "getById", "getReferenceById", "findAllById", "findAll", "existsById", "deleteById");

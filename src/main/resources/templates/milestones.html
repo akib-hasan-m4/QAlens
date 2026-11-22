@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Milestones')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'milestones')}">
+<main>
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        Milestones
+    </div>
+    <h1>Milestones</h1>
+    <div class="card">
+        <p id="no-milestones" th:if="${#lists.isEmpty(milestones)}">No milestones yet.</p>
+        <table id="milestone-list" th:unless="${#lists.isEmpty(milestones)}">
+            <tr><th>Milestone</th><th>Due</th><th>Status</th><th>Plans</th><th>Cases</th></tr>
+            <tr th:each="m : ${milestones}">
+                <td><a th:href="@{/o/{s}/projects/{p}/milestones/{id}(s=${slug},p=${projectId},id=${m.id})}"
+                       th:text="${m.name}">Release</a></td>
+                <td th:text="${m.dueDate != null ? #temporals.format(m.dueDate, 'yyyy-MM-dd') : '—'}">2026-12-01</td>
+                <td><span th:replace="~{milestone :: status(${m})}">Open</span></td>
+                <td th:text="${m.planCount}">0</td>
+                <td th:text="${m.caseCount}">0</td>
+            </tr>
+        </table>
+    </div>
+    <div class="card" th:if="${mayEdit}">
+        <h3>New milestone</h3>
+        <form class="narrow" method="post" th:action="@{/o/{s}/projects/{p}/milestones(s=${slug},p=${projectId})}"
+              th:object="${form}">
+            <div th:replace="~{milestone :: fields(false)}"></div>
+            <button class="btn p" type="submit">Create milestone</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

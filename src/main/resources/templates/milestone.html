@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Milestone')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'milestones')}">
+<main>
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/milestones(s=${slug},p=${projectId})}">Milestones</a> /
+        <span th:text="${m.name}">Milestone</span>
+    </div>
+    <h1 id="milestone-name" th:text="${m.name}">Milestone</h1>
+    <div class="sub">
+        <span th:text="${m.dueDate != null ? 'Due ' + #temporals.format(m.dueDate, 'yyyy-MM-dd') : 'No due date'}">Due</span> ·
+        <span th:replace="~{:: status(${m})}">Open</span>
+    </div>
+
+    <div class="card">
+        <h3>Roll-up</h3>
+        <table id="milestone-rollup">
+            <tr><th>Plans</th><th>Test cases planned</th><th>Runs</th></tr>
+            <tr>
+                <td id="rollup-plans" th:text="${m.planCount}">0</td>
+                <td id="rollup-cases" th:text="${m.caseCount}">0</td>
+                <td class="muted">Run status appears here once runs can be created from plans.</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Plans</h3>
+        <p id="milestone-no-plans" th:if="${#lists.isEmpty(plans)}">No plans are tied to this milestone.</p>
+        <table id="milestone-plans" th:unless="${#lists.isEmpty(plans)}">
+            <tr><th>Plan</th><th>Cases</th></tr>
+            <tr th:each="p : ${plans}">
+                <td><a th:href="@{/o/{s}/projects/{pr}/plans/{id}(s=${slug},pr=${projectId},id=${p.id})}"
+                       th:text="${p.name}">Plan</a></td>
+                <td th:text="${p.caseCount}">0</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card" th:if="${mayEdit}">
+        <h3>Edit milestone</h3>
+        <form class="narrow" method="post"
+              th:action="@{/o/{s}/projects/{p}/milestones/{id}(s=${slug},p=${projectId},id=${m.id})}"
+              th:object="${form}">
+            <div th:replace="~{:: fields(true)}"></div>
+            <button class="btn" type="submit">Save</button>
+        </form>
+    </div>
+
+    <th:block th:remove="all">
+        <span th:fragment="status(ms)" class="milestone-status"><span class="badge pass" th:if="${ms.completed}">Completed</span><span
+                class="badge fail" th:if="${ms.overdue}">Overdue</span><span
+                class="badge info" th:if="${!ms.completed and !ms.overdue}">Open</span></span>
+        <th:block th:fragment="fields(withCompleted)">
+            <div class="field">
+                <label for="name">Name</label>
+                <input class="input" id="name" type="text" th:field="*{name}" maxlength="200" required>
+                <div class="alert err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Invalid</div>
+            </div>
+            <div class="field">
+                <label for="dueDate">Due date</label>
+                <input class="input" id="dueDate" type="date" th:field="*{dueDate}">
+                <div class="alert err" th:if="${#fields.hasErrors('dueDate')}">Enter a valid date</div>
+            </div>
+            <div class="field" th:if="${withCompleted}">
+                <label class="check"><input type="checkbox" th:field="*{completed}"> Completed</label>
+            </div>
+        </th:block>
+    </th:block>
+</main>
+</body>
+</html>

@@ -26,6 +26,7 @@ import com.qalens.repository.TestCaseVersionRepository;
 import com.qalens.repository.TestSuiteRepository;
 import com.qalens.repository.UserProjectRoleRepository;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -34,7 +35,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Idempotent dev-only demo data. Password for every account is "password".
+ * Idempotent dev-only demo data. Password for every account is {@code qalens.dev.seed-password} ("password" by default);
+ * it is only applied when an account is first created.
  *
  * <pre>
  * acme   DEMO  admin=ADMIN lead=QA_LEAD tester=TESTER dev=DEVELOPER viewer=VIEWER
@@ -59,11 +61,13 @@ public class DevDataSeeder implements ApplicationRunner {
     private final TestCaseRepository cases;
     private final TestCaseVersionRepository versions;
     private final RequirementLinkRepository links;
+    private final String seedPassword;
 
     public DevDataSeeder(OrganizationRepository orgs, AppUserRepository users, ProjectRepository projects,
                          RoleRepository roles, UserProjectRoleRepository memberships, PasswordEncoder encoder,
                          RequirementRepository requirements, TestSuiteRepository suites, TestCaseRepository cases,
-                         TestCaseVersionRepository versions, RequirementLinkRepository links) {
+                         TestCaseVersionRepository versions, RequirementLinkRepository links,
+                         @Value("${qalens.dev.seed-password:password}") String seedPassword) {
         this.requirements = requirements;
         this.suites = suites;
         this.cases = cases;
@@ -75,6 +79,7 @@ public class DevDataSeeder implements ApplicationRunner {
         this.roles = roles;
         this.memberships = memberships;
         this.encoder = encoder;
+        this.seedPassword = seedPassword;
     }
 
     @Override
@@ -227,7 +232,7 @@ public class DevDataSeeder implements ApplicationRunner {
 
     private AppUser user(Organization org, String email, String name, boolean active) {
         return users.findByEmailIgnoreCase(email)
-                .orElseGet(() -> users.save(new AppUser(org, email, name, encoder.encode("password"), active)));
+                .orElseGet(() -> users.save(new AppUser(org, email, name, encoder.encode(seedPassword), active)));
     }
 
     private Project project(Organization org, String key, String name, String description) {

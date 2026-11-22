@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Test plan')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'plans')}">
+<main>
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/plans(s=${slug},p=${projectId})}">Test plans</a> /
+        <span th:text="${plan.name}">Plan</span>
+    </div>
+    <h1 id="plan-name" th:text="${plan.name}">Plan</h1>
+    <div class="sub">
+        <th:block th:if="${plan.milestoneId != null}">Milestone
+            <a id="plan-milestone" th:text="${plan.milestoneName}"
+               th:href="@{/o/{s}/projects/{p}/milestones/{id}(s=${slug},p=${projectId},id=${plan.milestoneId})}">Release</a> ·
+        </th:block>
+        <span id="plan-count" th:text="${#lists.size(plan.cases) + (#lists.size(plan.cases) == 1 ? ' test case' : ' test cases')}">0 test cases</span>
+    </div>
+    <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
+
+    <div class="card">
+        <h3>Cases in this plan</h3>
+        <p class="muted">Cases are shown at their current version. A run created from this plan freezes the version
+            of each case at that moment.</p>
+        <p id="plan-empty" th:if="${#lists.isEmpty(plan.cases)}">No test cases selected yet.</p>
+        <table id="plan-cases" th:unless="${#lists.isEmpty(plan.cases)}">
+            <tr><th>#</th><th>Test case</th><th>Suite</th><th>Priority</th><th>Version</th></tr>
+            <tr th:each="c, i : ${plan.cases}">
+                <td th:text="${i.count}">1</td>
+                <td><a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${c.caseId})}"
+                       th:text="${c.title}">Case</a></td>
+                <td th:text="${c.suiteName}">Suite</td>
+                <td th:text="${c.priority}">MEDIUM</td>
+                <td th:text="${'v' + c.versionNo}">v1</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card" th:if="${mayEdit}">
+        <h3>Select cases</h3>
+        <div class="alert err" id="builder-error" th:if="${builderError}" th:text="${builderError}">Too many</div>
+        <p id="builder-empty" th:if="${#lists.isEmpty(builder)}">This project has no test suites yet.</p>
+        <form method="post" id="plan-builder" th:unless="${#lists.isEmpty(builder)}"
+              th:action="@{/o/{s}/projects/{p}/plans/{id}/cases(s=${slug},p=${projectId},id=${plan.id})}">
+            <fieldset th:each="s : ${builder}" th:class="${'builder-suite depth-' + (s.depth > 5 ? 5 : s.depth)}">
+                <legend th:text="${s.name}">Suite</legend>
+                <p class="muted" th:if="${#lists.isEmpty(s.cases)}">No test cases.</p>
+                <label class="check" th:each="c : ${s.cases}">
+                    <input type="checkbox" name="caseIds" th:value="${c.caseId}" th:checked="${c.selected}">
+                    <span th:text="${c.title}">Case</span> <small class="muted" th:text="${c.priority}">MEDIUM</small>
+                </label>
+            </fieldset>
+            <button class="btn p" type="submit">Save selection</button>
+        </form>
+    </div>
+
+    <div class="card" th:if="${mayEdit}">
+        <h3>Edit plan</h3>
+        <form class="narrow" method="post" th:action="@{/o/{s}/projects/{p}/plans/{id}(s=${slug},p=${projectId},id=${plan.id})}"
+              th:object="${form}">
+            <div th:replace="~{plan-fields :: fields}"></div>
+            <button class="btn" type="submit">Save</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>
