@@ -4,6 +4,7 @@ import com.qalens.common.RuleViolationException;
 import com.qalens.service.plan.PlanForm;
 import com.qalens.service.plan.PlanService;
 import com.qalens.service.plan.PlanView;
+import com.qalens.service.run.RunService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -25,9 +26,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PlanController {
 
     private final PlanService plans;
+    private final RunService runs;
 
-    public PlanController(PlanService plans) {
+    public PlanController(PlanService plans, RunService runs) {
         this.plans = plans;
+        this.runs = runs;
     }
 
     @GetMapping
@@ -103,6 +106,7 @@ public class PlanController {
         model.addAttribute("mayEdit", mayEdit);
         model.addAttribute("form", form);
         model.addAttribute("builder", mayEdit ? plans.builder(projectId, plan.id()) : List.of());
+        model.addAttribute("runs", runs.runsOfPlans(projectId, List.of(plan.id())));
         return "plan";
     }
 }

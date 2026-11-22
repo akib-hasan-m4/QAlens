@@ -8,7 +8,9 @@ import com.qalens.repository.CaseVersionEmbeddingRepository;
 import com.qalens.repository.MilestoneRepository;
 import com.qalens.repository.PlanCaseRepository;
 import com.qalens.repository.ProjectRepository;
+import com.qalens.repository.TestExecutionRepository;
 import com.qalens.repository.TestPlanRepository;
+import com.qalens.repository.TestRunRepository;
 import com.qalens.repository.RequirementLinkRepository;
 import com.qalens.repository.RequirementRepository;
 import com.qalens.repository.TestCaseRepository;
@@ -43,7 +45,8 @@ class ArchitectureTest {
             TestCaseVersionRepository.class.getName(), RequirementLinkRepository.class.getName(),
             AiCallLogRepository.class.getName(), CaseVersionEmbeddingRepository.class.getName(),
             AppUserRepository.class.getName(), MilestoneRepository.class.getName(),
-            TestPlanRepository.class.getName(), PlanCaseRepository.class.getName());
+            TestPlanRepository.class.getName(), PlanCaseRepository.class.getName(),
+            TestRunRepository.class.getName(), TestExecutionRepository.class.getName());
 
     private static final Set<String> UNCONSTRAINED_FINDERS =
             Set.of("findById", "getById", "getReferenceById", "findAllById", "findAll", "existsById", "deleteById");

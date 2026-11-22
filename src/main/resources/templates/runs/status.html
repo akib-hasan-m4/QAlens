@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="badge(status)" th:switch="${status?.name()}">
+    <span th:case="'PASS'" class="badge pass">Passed</span>
+    <span th:case="'FAIL'" class="badge fail">Failed</span>
+    <span th:case="'BLOCKED'" class="badge block">Blocked</span>
+    <span th:case="'SKIPPED'" class="badge skip">Skipped</span>
+    <span th:case="*" class="badge un">Untested</span>
+</th:block>
+<th:block th:fragment="run(open)">
+    <span class="badge info" th:if="${open}">Open</span><span class="badge skip" th:unless="${open}">Closed</span>
+</th:block>
+<!-- Five tallies plus a progress bar of tested / total; CSP forbids inline styles, so the bar is a <progress>. -->
+<th:block th:fragment="tally(t)">
+    <div class="stats">
+        <div class="stat"><b class="c-pass" th:text="${t.pass}">0</b><span>Passed</span></div>
+        <div class="stat"><b class="c-fail" th:text="${t.fail}">0</b><span>Failed</span></div>
+        <div class="stat"><b class="c-block" th:text="${t.blocked}">0</b><span>Blocked</span></div>
+        <div class="stat"><b class="c-skip" th:text="${t.skipped}">0</b><span>Skipped</span></div>
+        <div class="stat"><b th:text="${t.untested}">0</b><span>Untested</span></div>
+    </div>
+    <progress class="run-progress" aria-label="Tested" th:max="${t.total() > 0 ? t.total() : 1}"
+              th:value="${t.tested()}"></progress>
+    <p class="muted tally-text" th:text="${t.tested() + ' of ' + t.total() + ' tested'}">0 of 0 tested</p>
+</th:block>
+</body>
+</html>

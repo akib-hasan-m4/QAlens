@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Execution')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'runs')}">
+<main th:with="run=${detail.run}, e=${detail.execution}">
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/runs(s=${slug},p=${projectId})}">Test runs</a> /
+        <a th:href="@{/o/{s}/projects/{p}/runs/{id}(s=${slug},p=${projectId},id=${run.id})}" th:text="${run.name}">Run</a> /
+        <span th:text="${'C' + e.caseId}">C12</span>
+    </div>
+    <h1 id="execution-title" th:text="${e.title}">Case</h1>
+    <div class="sub">
+        <th:block th:replace="~{runs/status :: badge(${e.status})}"></th:block> ·
+        <span th:text="${e.assigneeName != null ? 'Assigned to ' + e.assigneeName : 'Unassigned'}">Unassigned</span> ·
+        <span th:text="${e.priority}">MEDIUM</span>
+    </div>
+    <div class="card">
+        <div class="tag" id="pinned" th:text="${'Pinned to v' + e.versionNo + ' — later edits to the case do not change this run'}">Pinned to v2</div>
+        <p class="muted" id="edited-since" th:if="${e.caseEditedSince()}">
+            The case is now at <span th:text="${'v' + e.currentVersionNo}">v3</span>.
+            <a th:href="@{/o/{s}/projects/{p}/cases/{id}/versions/{a}/diff/{b}(s=${slug},p=${projectId},id=${e.caseId},a=${e.versionNo},b=${e.currentVersionNo})}">Compare
+                the versions</a>
+        </p>
+        <th:block th:if="${detail.precondition != null and !#strings.isEmpty(detail.precondition)}">
+            <h3>Precondition</h3>
+            <p id="precondition" th:text="${detail.precondition}">Logged in</p>
+        </th:block>
+        <h3>Steps</h3>
+        <table id="steps">
+            <tr><th>#</th><th>Action</th><th>Expected result</th></tr>
+            <tr th:each="st, i : ${detail.steps}">
+                <td th:text="${i.count}">1</td>
+                <td th:text="${st.action}">Do</td>
+                <td th:text="${st.expected}">See</td>
+            </tr>
+        </table>
+        <p><a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${e.caseId})}">Open the case as it
+            reads today</a></p>
+    </div>
+</main>
+</body>
+</html>

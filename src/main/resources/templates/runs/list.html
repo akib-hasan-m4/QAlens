@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Test runs')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'runs')}">
+<main>
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        Test runs
+    </div>
+    <div class="head">
+        <h1>Test runs</h1>
+        <a class="btn p" id="new-run" th:if="${mayEdit}"
+           th:href="@{/o/{s}/projects/{p}/runs/new(s=${slug},p=${projectId})}">New run</a>
+    </div>
+    <div class="card">
+        <p id="no-runs" th:if="${#lists.isEmpty(runs)}">No test runs yet.</p>
+        <table id="run-list" th:unless="${#lists.isEmpty(runs)}">
+            <tr><th>Run</th><th>Build</th><th>Plan</th><th>Progress</th><th>Status</th><th>Created</th></tr>
+            <tr th:each="r : ${runs}">
+                <td><a th:href="@{/o/{s}/projects/{pr}/runs/{id}(s=${slug},pr=${projectId},id=${r.id})}"
+                       th:text="${r.name}">Run</a></td>
+                <td class="id" th:text="${r.buildRef} ?: '—'">2.4.0</td>
+                <td>
+                    <a th:if="${r.planId != null}" th:text="${r.planName}"
+                       th:href="@{/o/{s}/projects/{pr}/plans/{id}(s=${slug},pr=${projectId},id=${r.planId})}">Plan</a>
+                    <span class="muted" th:if="${r.planId == null}">Ad-hoc</span>
+                </td>
+                <td th:text="${r.tally.tested() + ' / ' + r.tally.total() + ' tested'}">0 / 4 tested</td>
+                <td><th:block th:replace="~{runs/status :: run(${r.open()})}"></th:block></td>
+                <td th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd')}">2026-11-01</td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

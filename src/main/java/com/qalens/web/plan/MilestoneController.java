@@ -77,6 +77,7 @@ public class MilestoneController {
         model.addAttribute("projectId", projectId);
         model.addAttribute("m", detail.milestone());
         model.addAttribute("plans", detail.plans());
+        model.addAttribute("runs", detail.runs());
         model.addAttribute("mayEdit", milestones.mayEdit(projectId));
         model.addAttribute("form", form);
         return "milestone";

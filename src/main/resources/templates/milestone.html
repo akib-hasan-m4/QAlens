@@ -17,13 +17,18 @@
     <div class="card">
         <h3>Roll-up</h3>
         <table id="milestone-rollup">
-            <tr><th>Plans</th><th>Test cases planned</th><th>Runs</th></tr>
+            <tr><th>Plans</th><th>Test cases planned</th><th>Runs</th><th>Open runs</th></tr>
             <tr>
                 <td id="rollup-plans" th:text="${m.planCount}">0</td>
                 <td id="rollup-cases" th:text="${m.caseCount}">0</td>
-                <td class="muted">Run status appears here once runs can be created from plans.</td>
+                <td id="rollup-runs" th:text="${m.runCount}">0</td>
+                <td id="rollup-open-runs" th:text="${m.openRunCount}">0</td>
             </tr>
         </table>
+        <div id="rollup-tally" th:if="${m.runCount > 0}">
+            <p class="muted">Executions across every run started from this milestone's plans.</p>
+            <th:block th:replace="~{runs/status :: tally(${m.runTally})}"></th:block>
+        </div>
     </div>
 
     <div class="card">
@@ -35,6 +40,21 @@
                 <td><a th:href="@{/o/{s}/projects/{pr}/plans/{id}(s=${slug},pr=${projectId},id=${p.id})}"
                        th:text="${p.name}">Plan</a></td>
                 <td th:text="${p.caseCount}">0</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Runs</h3>
+        <p id="milestone-no-runs" th:if="${#lists.isEmpty(runs)}">No runs have been started from these plans.</p>
+        <table id="milestone-runs" th:unless="${#lists.isEmpty(runs)}">
+            <tr><th>Run</th><th>Plan</th><th>Progress</th><th>Status</th></tr>
+            <tr th:each="r : ${runs}">
+                <td><a th:href="@{/o/{s}/projects/{pr}/runs/{id}(s=${slug},pr=${projectId},id=${r.id})}"
+                       th:text="${r.name}">Run</a></td>
+                <td th:text="${r.planName}">Plan</td>
+                <td th:text="${r.tally.tested() + ' / ' + r.tally.total() + ' tested'}">0 / 4 tested</td>
+                <td><th:block th:replace="~{runs/status :: run(${r.open()})}"></th:block></td>
             </tr>
         </table>
     </div>

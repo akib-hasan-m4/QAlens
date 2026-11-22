@@ -41,7 +41,8 @@
                 <a th:href="@{/o/{s}/projects/{id}/milestones(s=${shell.orgSlug},id=${shell.project.id})}"
                    th:classappend="${section == 'milestones'} ? 'on'">Milestones</a>
                 <h6>Execute</h6>
-                <span class="soon" aria-disabled="true">Test runs <small>soon</small></span>
+                <a th:href="@{/o/{s}/projects/{id}/runs(s=${shell.orgSlug},id=${shell.project.id})}"
+                   th:classappend="${section == 'runs'} ? 'on'">Test runs</a>
                 <span class="soon" aria-disabled="true">Defects <small>soon</small></span>
                 <h6>Insight</h6>
                 <span class="soon" aria-disabled="true">Coverage <small>soon</small></span>

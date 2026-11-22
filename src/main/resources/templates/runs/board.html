@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Test run')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'runs')}">
+<main th:with="run=${view.run}, editable=${mayEdit and view.run.open()}">
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/runs(s=${slug},p=${projectId})}">Test runs</a> /
+        <span th:text="${run.name}">Run</span>
+    </div>
+    <div class="head">
+        <div>
+            <h1 id="run-name" th:text="${run.name}">Run</h1>
+            <div class="sub">
+                <th:block th:if="${run.buildRef != null}">Build <span class="id" id="run-build" th:text="${run.buildRef}">2.4.0</span> ·</th:block>
+                Created by <span th:text="${view.createdByName}">Sara</span>
+                on <span th:text="${#temporals.format(run.createdAt, 'yyyy-MM-dd')}">2026-11-01</span> ·
+                <th:block th:if="${run.planId != null}">Plan
+                    <a id="run-plan" th:text="${run.planName}"
+                       th:href="@{/o/{s}/projects/{p}/plans/{id}(s=${slug},p=${projectId},id=${run.planId})}">Plan</a> ·
+                </th:block>
+                <th:block th:if="${run.planId == null}">Ad-hoc selection ·</th:block>
+                <th:block th:if="${view.milestoneId != null}">Milestone
+                    <a id="run-milestone" th:text="${view.milestoneName}"
+                       th:href="@{/o/{s}/projects/{p}/milestones/{id}(s=${slug},p=${projectId},id=${view.milestoneId})}">Release</a> ·
+                </th:block>
+                <span id="run-status"><th:block th:replace="~{runs/status :: run(${run.open()})}"></th:block></span>
+                <th:block th:if="${run.closedAt != null}">
+                    on <span th:text="${#temporals.format(run.closedAt, 'yyyy-MM-dd')}">2026-11-02</span></th:block>
+            </div>
+        </div>
+        <form method="post" id="close-run" th:if="${editable}"
+              th:action="@{/o/{s}/projects/{p}/runs/{id}/close(s=${slug},p=${projectId},id=${run.id})}">
+            <button class="btn p" type="submit">Close run</button>
+        </form>
+    </div>
+    <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
+    <div class="alert err" id="run-error" th:if="${error}" th:text="${error}">Error</div>
+
+    <div class="card" id="run-tally">
+        <th:block th:replace="~{runs/status :: tally(${run.tally})}"></th:block>
+    </div>
+
+    <div class="card">
+        <form method="post" id="assign-form" th:if="${editable}"
+              th:action="@{/o/{s}/projects/{p}/runs/{id}/assign(s=${slug},p=${projectId},id=${run.id})}"></form>
+        <div class="actions" th:if="${editable}">
+            <label for="assigneeId">Assign ticked cases to</label>
+            <select id="assigneeId" name="assigneeId" form="assign-form">
+                <option value="">Nobody (unassign)</option>
+                <option th:each="a : ${assignees}" th:value="${a.userId}" th:text="${a.displayName}">Sara</option>
+            </select>
+            <button class="btn" type="submit" form="assign-form">Assign</button>
+        </div>
+        <table id="board">
+            <tr><th th:if="${editable}"><span class="sr-only">Pick</span></th>
+                <th>ID</th><th>Test case</th><th>Version</th><th>Priority</th><th>Assignee</th><th>Status</th></tr>
+            <tr th:each="e : ${view.executions}">
+                <td th:if="${editable}"><input type="checkbox" name="executionIds" form="assign-form"
+                                               th:value="${e.id}" th:aria-label="${'Pick ' + e.title}"></td>
+                <td class="id" th:text="${'C' + e.caseId}">C12</td>
+                <td><a th:href="@{/o/{s}/projects/{p}/runs/{r}/executions/{id}(s=${slug},p=${projectId},r=${run.id},id=${e.id})}"
+                       th:text="${e.title}">Case</a></td>
+                <td class="ver"><span th:text="${'v' + e.versionNo}">v2</span>
+                    <span class="tag" th:if="${e.caseEditedSince()}" th:text="${'case now v' + e.currentVersionNo}">case now v3</span></td>
+                <td th:text="${e.priority}">MEDIUM</td>
+                <td><th:block th:if="${e.assigneeId != null}"><span class="ava" th:text="${#strings.substring(e.assigneeName, 0, 1)}">S</span>
+                    <span th:text="${e.assigneeName}">Sara</span></th:block>
+                    <span class="muted" th:if="${e.assigneeId == null}">Unassigned</span></td>
+                <td><th:block th:replace="~{runs/status :: badge(${e.status})}"></th:block></td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

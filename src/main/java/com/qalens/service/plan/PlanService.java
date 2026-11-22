@@ -104,6 +104,17 @@ public class PlanService {
         TestPlan plan = scoped(projectId, planId);
         Set<Long> selected = planCases.findByIdPlanIdOrderByPositionAsc(plan.getId()).stream()
                 .map(PlanCase::getCaseId).collect(Collectors.toSet());
+        return caseTree(projectId, selected);
+    }
+
+    /** The same suite tree with nothing ticked, for picking cases outside a plan (an ad-hoc run). */
+    @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER')")
+    @Transactional(readOnly = true)
+    public List<BuilderSuite> caseTree(Long projectId) {
+        return caseTree(projectId, Set.of());
+    }
+
+    private List<BuilderSuite> caseTree(Long projectId, Set<Long> selected) {
         List<TestCase> all = cases.findAllInProject(projectId);
         Map<Long, TestCaseVersion> current = currentVersions(all.stream().map(TestCase::getId).toList());
         Map<Long, List<TestCase>> bySuite = all.stream().collect(Collectors.groupingBy(TestCase::getSuiteId));

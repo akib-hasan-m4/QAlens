@@ -36,6 +36,35 @@
         </table>
     </div>
 
+    <div class="card">
+        <h3>Runs from this plan</h3>
+        <p id="plan-no-runs" th:if="${#lists.isEmpty(runs)}">No runs yet.</p>
+        <table id="plan-runs" th:unless="${#lists.isEmpty(runs)}">
+            <tr><th>Run</th><th>Build</th><th>Progress</th><th>Status</th></tr>
+            <tr th:each="r : ${runs}">
+                <td><a th:href="@{/o/{s}/projects/{pr}/runs/{id}(s=${slug},pr=${projectId},id=${r.id})}"
+                       th:text="${r.name}">Run</a></td>
+                <td class="id" th:text="${r.buildRef} ?: '—'">2.4.0</td>
+                <td th:text="${r.tally.tested() + ' / ' + r.tally.total() + ' tested'}">0 / 4 tested</td>
+                <td><th:block th:replace="~{runs/status :: run(${r.open()})}"></th:block></td>
+            </tr>
+        </table>
+        <form class="narrow" method="post" id="start-run" th:if="${mayEdit and !#lists.isEmpty(plan.cases)}"
+              th:action="@{/o/{s}/projects/{p}/runs(s=${slug},p=${projectId})}">
+            <input type="hidden" name="planId" th:value="${plan.id}">
+            <div class="field">
+                <label for="run-name">Run name</label>
+                <input class="input" id="run-name" name="name" type="text" maxlength="200" required
+                       th:value="${plan.name}">
+            </div>
+            <div class="field">
+                <label for="run-build">Build <small class="muted">(optional)</small></label>
+                <input class="input" id="run-build" name="buildRef" type="text" maxlength="100">
+            </div>
+            <button class="btn p" type="submit">Start a run from this plan</button>
+        </form>
+    </div>
+
     <div class="card" th:if="${mayEdit}">
         <h3>Select cases</h3>
         <div class="alert err" id="builder-error" th:if="${builderError}" th:text="${builderError}">Too many</div>

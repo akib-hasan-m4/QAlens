@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('New test run')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'runs')}">
+<main>
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/runs(s=${slug},p=${projectId})}">Test runs</a> / New run
+    </div>
+    <h1>New test run</h1>
+    <div class="sub">Each test case is pinned to its current version when the run starts. Later edits to a case
+        do not change the run.</div>
+    <div class="alert err" id="run-error" th:if="${error}" th:text="${error}">Pick cases</div>
+
+    <form method="post" id="run-form" th:action="@{/o/{s}/projects/{p}/runs(s=${slug},p=${projectId})}"
+          th:object="${form}">
+        <div class="card">
+            <div class="field">
+                <label for="name">Name</label>
+                <input class="input" id="name" type="text" th:field="*{name}" maxlength="200" required>
+                <div class="alert err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Invalid</div>
+            </div>
+            <div class="field">
+                <label for="buildRef">Build <small class="muted">(optional)</small></label>
+                <input class="input" id="buildRef" type="text" th:field="*{buildRef}" maxlength="100">
+                <div class="alert err" th:if="${#fields.hasErrors('buildRef')}" th:errors="*{buildRef}">Invalid</div>
+            </div>
+            <div class="field">
+                <label for="planId">Test cases from</label>
+                <select id="planId" th:field="*{planId}">
+                    <option value="">The cases I pick below</option>
+                    <option th:each="p : ${plans}" th:value="${p.id}"
+                            th:text="${'Plan: ' + p.name + ' (' + p.caseCount + (p.caseCount == 1 ? ' case)' : ' cases)')}">Plan</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Pick test cases</h3>
+            <p class="muted">Only used when no plan is chosen above.</p>
+            <p id="tree-empty" th:if="${#lists.isEmpty(tree)}">This project has no test suites yet.</p>
+            <fieldset th:each="s : ${tree}" th:class="${'builder-suite depth-' + (s.depth > 5 ? 5 : s.depth)}">
+                <legend th:text="${s.name}">Suite</legend>
+                <p class="muted" th:if="${#lists.isEmpty(s.cases)}">No test cases.</p>
+                <label class="check" th:each="c : ${s.cases}">
+                    <input type="checkbox" name="caseIds" th:value="${c.caseId}"
+                           th:checked="${#lists.contains(form.caseIds, c.caseId)}">
+                    <span th:text="${c.title}">Case</span> <small class="muted" th:text="${c.priority}">MEDIUM</small>
+                </label>
+            </fieldset>
+        </div>
+        <button class="btn p" type="submit">Start run</button>
+    </form>
+</main>
+</body>
+</html>

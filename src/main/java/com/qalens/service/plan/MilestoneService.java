@@ -7,6 +7,9 @@ import com.qalens.repository.MilestoneRepository;
 import com.qalens.repository.PlanCaseRepository;
 import com.qalens.repository.TestPlanRepository;
 import com.qalens.security.ProjectAccess;
+import com.qalens.service.run.RunService;
+import com.qalens.service.run.RunSummary;
+import com.qalens.service.run.RunTally;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,13 +26,15 @@ public class MilestoneService {
     private final MilestoneRepository milestones;
     private final TestPlanRepository plans;
     private final PlanCaseRepository planCases;
+    private final RunService runs;
     private final ProjectAccess access;
 
     public MilestoneService(MilestoneRepository milestones, TestPlanRepository plans, PlanCaseRepository planCases,
-                            ProjectAccess access) {
+                            RunService runs, ProjectAccess access) {
         this.milestones = milestones;
         this.plans = plans;
         this.planCases = planCases;
+        this.runs = runs;
         this.access = access;
     }
 
@@ -53,7 +58,9 @@ public class MilestoneService {
         List<PlanSummary> inMilestone = plans.findByProjectIdAndMilestoneIdOrderByIdAsc(projectId, m.getId())
                 .stream().map(p -> new PlanSummary(p.getId(), p.getName(), m.getId(), m.getName(),
                         planCases.countInPlan(p.getId()), p.getCreatedAt())).toList();
-        return new MilestoneDetail(rollUp(m, inMilestone), inMilestone);
+        List<RunSummary> inRuns = runs.runsOfPlans(projectId, inMilestone.stream().map(PlanSummary::id).toList());
+        long cases = inMilestone.stream().mapToLong(PlanSummary::caseCount).sum();
+        return new MilestoneDetail(view(m, inMilestone.size(), cases, inRuns), inMilestone, inRuns);
     }
 
     @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER')")
@@ -75,16 +82,15 @@ public class MilestoneService {
     private MilestoneView rollUp(Long projectId, Milestone m) {
         List<TestPlan> inMilestone = plans.findByProjectIdAndMilestoneIdOrderByIdAsc(projectId, m.getId());
         long cases = inMilestone.stream().mapToLong(p -> planCases.countInPlan(p.getId())).sum();
-        return view(m, inMilestone.size(), cases);
+        List<RunSummary> inRuns = runs.runsOfPlans(projectId, inMilestone.stream().map(TestPlan::getId).toList());
+        return view(m, inMilestone.size(), cases, inRuns);
     }
 
-    private MilestoneView rollUp(Milestone m, List<PlanSummary> inMilestone) {
-        return view(m, inMilestone.size(), inMilestone.stream().mapToLong(PlanSummary::caseCount).sum());
-    }
-
-    private MilestoneView view(Milestone m, int planCount, long caseCount) {
+    private static MilestoneView view(Milestone m, int planCount, long caseCount, List<RunSummary> inRuns) {
         boolean overdue = !m.isCompleted() && m.getDueDate() != null && m.getDueDate().isBefore(LocalDate.now());
+        int open = (int) inRuns.stream().filter(RunSummary::open).count();
+        RunTally tally = inRuns.stream().map(RunSummary::tally).reduce(RunTally.EMPTY, RunTally::plus);
         return new MilestoneView(m.getId(), m.getName(), m.getDueDate(), m.isCompleted(), overdue, planCount,
-                caseCount);
+                caseCount, inRuns.size(), open, tally);
     }
 }
