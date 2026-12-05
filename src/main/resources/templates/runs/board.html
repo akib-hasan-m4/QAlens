@@ -29,10 +29,14 @@
                     on <span th:text="${#temporals.format(run.closedAt, 'yyyy-MM-dd')}">2026-11-02</span></th:block>
             </div>
         </div>
+        <div class="actions">
+        <a class="btn" id="run-progress-link"
+           th:href="@{/o/{s}/projects/{p}/runs/{id}/progress(s=${slug},p=${projectId},id=${run.id})}">Progress</a>
         <form method="post" id="close-run" th:if="${editable}"
               th:action="@{/o/{s}/projects/{p}/runs/{id}/close(s=${slug},p=${projectId},id=${run.id})}">
             <button class="btn p" type="submit">Close run</button>
         </form>
+        </div>
     </div>
     <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
     <div class="alert err" id="run-error" th:if="${error}" th:text="${error}">Error</div>

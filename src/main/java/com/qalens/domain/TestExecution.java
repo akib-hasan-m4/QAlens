@@ -48,6 +48,11 @@ public class TestExecution {
         this.caseVersionId = Objects.requireNonNull(caseVersionId);
     }
 
+    /** A new result moves the status to its outcome; the latest result always wins. */
+    public void record(ResultOutcome outcome) {
+        this.status = outcome.toStatus();
+    }
+
     /** {@code null} clears the assignee. */
     public void assignTo(Long userId) {
         this.assigneeId = userId;

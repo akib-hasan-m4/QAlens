@@ -106,6 +106,13 @@ public class RunService {
                 milestone == null ? null : milestone.getId(), milestone == null ? null : milestone.getName(), board);
     }
 
+    /** One run's summary line with its tally. */
+    @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER', 'VIEWER')")
+    @Transactional(readOnly = true)
+    public RunSummary summary(Long projectId, Long runId) {
+        return summaries(projectId, List.of(scoped(projectId, runId))).get(0);
+    }
+
     /** One execution with the steps of its frozen version, not of the case as it reads today. */
     @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER', 'VIEWER')")
     @Transactional(readOnly = true)

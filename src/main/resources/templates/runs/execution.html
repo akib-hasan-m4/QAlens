@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/base :: head('Execution')}"></head>
 <body th:replace="~{layout/base :: shell(~{::main}, 'runs')}">
-<main th:with="run=${detail.run}, e=${detail.execution}">
+<main th:with="run=${detail.run}, e=${detail.execution}, editable=${mayEdit and detail.run.open()}">
     <div class="crumbs">
         <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
         <a th:href="@{/o/{s}/projects/{p}/runs(s=${slug},p=${projectId})}">Test runs</a> /
@@ -15,6 +15,13 @@
         <span th:text="${e.assigneeName != null ? 'Assigned to ' + e.assigneeName : 'Unassigned'}">Unassigned</span> ·
         <span th:text="${e.priority}">MEDIUM</span>
     </div>
+    <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
+    <div class="alert err" id="result-error" th:if="${error}" th:text="${error}">Error</div>
+    <p class="actions" th:if="${history.nextUntestedId != null}">
+        <a class="btn" id="next-untested"
+           th:href="@{/o/{s}/projects/{p}/runs/{r}/executions/{id}(s=${slug},p=${projectId},r=${run.id},id=${history.nextUntestedId})}">Next
+            untested case →</a>
+    </p>
     <div class="card">
         <div class="tag" id="pinned" th:text="${'Pinned to v' + e.versionNo + ' — later edits to the case do not change this run'}">Pinned to v2</div>
         <p class="muted" id="edited-since" th:if="${e.caseEditedSince()}">
@@ -37,6 +44,66 @@
         </table>
         <p><a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${e.caseId})}">Open the case as it
             reads today</a></p>
+    </div>
+
+    <form class="card" method="post" id="result-form" enctype="multipart/form-data" th:if="${editable}"
+          th:action="@{/o/{s}/projects/{p}/runs/{r}/executions/{id}/result(s=${slug},p=${projectId},r=${run.id},id=${e.id})}"
+          th:object="${form}">
+        <h3>Record a result</h3>
+        <fieldset class="field">
+            <legend>Outcome</legend>
+            <label class="check" th:each="o : ${outcomes}">
+                <input type="radio" th:field="*{outcome}" th:value="${o}" required>
+                <th:block th:replace="~{runs/status :: badge(${o})}"></th:block>
+            </label>
+            <div class="alert err" th:if="${#fields.hasErrors('outcome')}">Pick an outcome</div>
+        </fieldset>
+        <div class="field">
+            <label for="comment">Comment <small class="muted">(optional)</small></label>
+            <textarea id="comment" rows="3" maxlength="4000" th:field="*{comment}"
+                      placeholder="What happened, especially for a failure or a block"></textarea>
+            <div class="alert err" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}">Invalid</div>
+        </div>
+        <div class="field">
+            <label for="elapsedMinutes">Time spent in minutes <small class="muted">(optional)</small></label>
+            <input class="input" id="elapsedMinutes" type="number" min="0" max="1440" step="1" th:field="*{elapsedMinutes}">
+            <div class="alert err" th:if="${#fields.hasErrors('elapsedMinutes')}" th:errors="*{elapsedMinutes}">Invalid</div>
+        </div>
+        <div class="field">
+            <label for="files">Evidence <small class="muted" th:text="${'(optional, up to ' + maxFiles + ' files of 10 MB: images, PDF, ZIP, MP4 or text)'}">(optional)</small></label>
+            <input class="input" id="files" type="file" name="files" multiple
+                   accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,application/zip,video/mp4,text/plain,.log,.txt,.csv,.json">
+        </div>
+        <button class="btn p" type="submit">Save result</button>
+    </form>
+    <p class="muted" id="run-closed-note" th:if="${mayEdit and !run.open()}">This run is closed, so no more results
+        can be recorded.</p>
+
+    <div class="card" id="results">
+        <h3>Results</h3>
+        <p class="muted" id="no-results" th:if="${#lists.isEmpty(history.results)}">No result has been recorded yet.</p>
+        <div class="result" th:each="r, i : ${history.results}" th:id="${'result-' + r.id}">
+            <div class="sub">
+                <th:block th:replace="~{runs/status :: badge(${r.outcome})}"></th:block>
+                <span class="tag" th:if="${i.first}">Latest</span>
+                by <span th:text="${r.executedByName}">Sara</span>
+                on <span th:text="${#temporals.format(r.executedAt, 'yyyy-MM-dd HH:mm')}">2026-11-01 10:00</span>
+                <th:block th:if="${r.elapsed() != null}"> · <span th:text="${r.elapsed()}">5 min</span></th:block>
+            </div>
+            <p class="result-comment" th:if="${r.comment != null}" th:text="${r.comment}">Comment</p>
+            <ul class="evidence" th:if="${!#lists.isEmpty(r.attachments)}">
+                <li th:each="a : ${r.attachments}">
+                    <a th:href="@{/o/{s}/projects/{p}/runs/{run}/executions/{ex}/results/{res}/attachments/{id}(s=${slug},p=${projectId},run=${run.id},ex=${e.id},res=${r.id},id=${a.id})}"
+                       th:text="${a.filename}">screenshot.png</a>
+                    <small class="muted" th:text="${a.contentType + ' · ' + a.size()}">image/png · 12 KB</small>
+                </li>
+            </ul>
+            <form class="actions" method="post" enctype="multipart/form-data" th:if="${editable}"
+                  th:action="@{/o/{s}/projects/{p}/runs/{run}/executions/{ex}/results/{res}/attachments(s=${slug},p=${projectId},run=${run.id},ex=${e.id},res=${r.id})}">
+                <input type="file" name="files" multiple th:aria-label="${'Add evidence to this result'}">
+                <button class="btn s" type="submit">Add evidence</button>
+            </form>
+        </div>
     </div>
 </main>
 </body>

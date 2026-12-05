@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Run progress')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'runs')}">
+<main th:with="run=${progress.run}">
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/runs(s=${slug},p=${projectId})}">Test runs</a> /
+        <a th:href="@{/o/{s}/projects/{p}/runs/{id}(s=${slug},p=${projectId},id=${run.id})}" th:text="${run.name}">Run</a> /
+        <span>Progress</span>
+    </div>
+    <h1 id="progress-title" th:text="${'Progress of ' + run.name}">Progress</h1>
+    <div class="sub">
+        <th:block th:replace="~{runs/status :: run(${run.open()})}"></th:block> ·
+        <span id="result-count" th:text="${progress.resultCount == 1 ? '1 result recorded' : progress.resultCount + ' results recorded'}">0 results recorded</span> ·
+        Time logged <span id="time-logged" th:text="${progress.elapsed()}">None recorded</span>
+    </div>
+
+    <div class="card" id="run-tally">
+        <th:block th:replace="~{runs/status :: tally(${run.tally})}"></th:block>
+    </div>
+
+    <div class="card">
+        <h3>By assignee</h3>
+        <table id="by-assignee">
+            <tr><th>Assignee</th><th>Passed</th><th>Failed</th><th>Blocked</th><th>Skipped</th><th>Untested</th><th>Tested</th></tr>
+            <tr th:each="a : ${progress.byAssignee}">
+                <td><span th:if="${a.assigneeId != null}" th:text="${a.name}">Sara</span>
+                    <span class="muted" th:if="${a.assigneeId == null}">Unassigned</span></td>
+                <td class="c-pass" th:text="${a.tally.pass}">0</td>
+                <td class="c-fail" th:text="${a.tally.fail}">0</td>
+                <td class="c-block" th:text="${a.tally.blocked}">0</td>
+                <td class="c-skip" th:text="${a.tally.skipped}">0</td>
+                <td th:text="${a.tally.untested}">0</td>
+                <td th:text="${a.tally.tested() + ' of ' + a.tally.total()}">0 of 0</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Latest results</h3>
+        <p class="muted" id="no-recent" th:if="${#lists.isEmpty(progress.recent)}">No result has been recorded yet.</p>
+        <table id="recent" th:if="${!#lists.isEmpty(progress.recent)}">
+            <tr><th>When</th><th>ID</th><th>Test case</th><th>Outcome</th><th>By</th></tr>
+            <tr th:each="r : ${progress.recent}">
+                <td th:text="${#temporals.format(r.executedAt, 'yyyy-MM-dd HH:mm')}">2026-11-01 10:00</td>
+                <td class="id" th:text="${'C' + r.caseId}">C12</td>
+                <td><a th:href="@{/o/{s}/projects/{p}/runs/{run}/executions/{id}(s=${slug},p=${projectId},run=${run.id},id=${r.executionId})}"
+                       th:text="${r.title}">Case</a></td>
+                <td><th:block th:replace="~{runs/status :: badge(${r.outcome})}"></th:block></td>
+                <td th:text="${r.executedByName}">Sara</td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

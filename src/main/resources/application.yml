@@ -14,8 +14,9 @@ spring:
       hibernate.timezone.default_storage: NORMALIZE
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 12MB
+      # above qalens.evidence.max-file-size, so an oversized file reaches the service and gets a clear message
+      max-file-size: 20MB
+      max-request-size: 40MB
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -49,6 +50,10 @@ server:
       enabled: false
 
 qalens:
+  evidence:
+    # result evidence on disk, named by SHA-256; keep it out of the web root and back it up with the database
+    dir: ${QALENS_EVIDENCE_DIR:./data/evidence}
+    max-file-size: 10MB
   ai:
     provider: ${QALENS_AI_PROVIDER:ollama}
     timeout: 90s

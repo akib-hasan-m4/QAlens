@@ -2,6 +2,7 @@ package com.qalens.web.run;
 
 import com.qalens.common.RuleViolationException;
 import com.qalens.service.plan.PlanService;
+import com.qalens.service.run.ResultService;
 import com.qalens.service.run.RunForm;
 import com.qalens.service.run.RunService;
 import com.qalens.service.run.RunView;
@@ -30,10 +31,12 @@ public class RunController {
 
     private final RunService runs;
     private final PlanService plans;
+    private final ResultService results;
 
-    public RunController(RunService runs, PlanService plans) {
+    public RunController(RunService runs, PlanService plans, ResultService results) {
         this.runs = runs;
         this.plans = plans;
+        this.results = results;
     }
 
     @GetMapping
@@ -77,12 +80,12 @@ public class RunController {
         return "runs/board";
     }
 
-    @GetMapping("/{id}/executions/{executionId}")
-    String execution(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long id,
-                     @PathVariable Long executionId, Model model) {
+    /** Overall and per-assignee progress of a run, and its latest results. */
+    @GetMapping("/{id}/progress")
+    String progress(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long id, Model model) {
         common(slug, projectId, model);
-        model.addAttribute("detail", runs.execution(projectId, id, executionId));
-        return "runs/execution";
+        model.addAttribute("progress", results.progress(projectId, id));
+        return "runs/progress";
     }
 
     /** Assigns the ticked executions; an empty assignee clears them. */
