@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Imports')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'imports')}">
+<main>
+    <div class="crumbs" th:text="${shell.orgName}">Acme Corp</div>
+    <h1>Dataset imports</h1>
+    <div class="sub">Public datasets loaded into this organisation, with the counts needed to reconcile each run.
+        Imports run from the command line; running one again skips everything it already imported.</div>
+
+    <div class="card" th:if="${#lists.isEmpty(runs)}">
+        <p class="muted" id="no-imports">No imports yet. Run one with the <code>ingest</code> profile, for example:</p>
+        <pre class="cmd">./mvnw spring-boot:run -Dspring-boot.run.profiles=ingest \
+  -Dspring-boot.run.arguments="--source=gitbugs --path=data/datasets/gitbugs --org=<th:block th:text="${slug}">acme</th:block> --owner=you@example.com"</pre>
+    </div>
+
+    <div class="card" th:unless="${#lists.isEmpty(runs)}">
+        <table id="imports">
+            <tr><th>#</th><th>Source</th><th>Started</th><th>By</th><th>Status</th>
+                <th class="num">Read</th><th class="num">Created</th><th class="num">Already there</th>
+                <th class="num">Rejected</th><th class="num">Time</th></tr>
+            <tr th:each="r : ${runs}">
+                <td class="id"><a th:href="${'#run-' + r.id}" th:text="${r.id}">1</a></td>
+                <td th:text="${r.sourceLabel}">GitBugs</td>
+                <td th:text="${#temporals.format(r.startedAt, 'yyyy-MM-dd HH:mm')}">2026-12-22 10:00</td>
+                <td th:text="${r.startedByName}">Ada</td>
+                <td><span class="badge" th:classappend="${r.status == 'SUCCEEDED'} ? 'pass' : (${r.status == 'FAILED'} ? 'fail' : 'skip')"
+                          th:text="${#strings.capitalize(#strings.toLowerCase(r.status))}">Succeeded</span></td>
+                <td class="num" th:text="${#numbers.formatInteger(r.rowsRead, 1, 'COMMA')}">100</td>
+                <td class="num" th:text="${#numbers.formatInteger(r.created, 1, 'COMMA')}">90</td>
+                <td class="num" th:text="${#numbers.formatInteger(r.skipped, 1, 'COMMA')}">0</td>
+                <td class="num" th:text="${#numbers.formatInteger(r.rejected, 1, 'COMMA')}">10</td>
+                <td class="num" th:text="${r.seconds != null ? r.seconds + ' s' : '—'}">12 s</td>
+            </tr>
+        </table>
+    </div>
+
+    <details class="card import-run" th:each="r, it : ${runs}" th:id="${'run-' + r.id}" th:open="${it.first}">
+        <summary><b th:text="${'#' + r.id + ' · ' + r.sourceLabel}">#1 · GitBugs</b>
+            <span class="muted" th:text="${r.location}">data/datasets/gitbugs</span></summary>
+        <div class="alert err" th:if="${r.error != null}" th:text="${r.error}">Failed</div>
+        <th:block th:if="${r.details != null}" th:with="d=${r.details}">
+            <h4>Projects</h4>
+            <table class="import-projects">
+                <tr><th>Project</th><th class="num">Read</th><th class="num">Created</th>
+                    <th class="num">Already there</th><th class="num">Duplicates linked</th>
+                    <th class="num">Eval pairs</th></tr>
+                <tr th:each="p : ${d.projects}">
+                    <td><a th:href="@{/o/{s}/projects/{id}(s=${slug},id=${p.projectId})}"
+                           th:text="${p.name}">Spark (GitBugs)</a>
+                        <span class="tag" th:text="${p.key}">SG</span>
+                        <span class="badge info" th:if="${p.projectCreated}">new</span></td>
+                    <td class="num" th:text="${#numbers.formatInteger(p.defectsRead + p.requirementsRead, 1, 'COMMA')}">1</td>
+                    <td class="num" th:text="${#numbers.formatInteger(p.defectsCreated + p.requirementsCreated, 1, 'COMMA')}">1</td>
+                    <td class="num" th:text="${#numbers.formatInteger(p.defectsSkipped + p.requirementsSkipped, 1, 'COMMA')}">0</td>
+                    <td class="num" th:text="${p.duplicatesLinked}">0</td>
+                    <td class="num" th:text="${p.pairsCreated + ' / ' + p.pairsRead}">0 / 0</td>
+                </tr>
+            </table>
+            <div class="grid2 import-facts">
+                <div th:unless="${#maps.isEmpty(d.mappings)}">
+                    <h4>How source labels were mapped</h4>
+                    <table class="compact">
+                        <tr th:each="m : ${d.mappings}"><td th:text="${m.key}">Resolved / Fixed → RESOLVED</td>
+                            <td class="num" th:text="${#numbers.formatInteger(m.value, 1, 'COMMA')}">1</td></tr>
+                    </table>
+                </div>
+                <div>
+                    <th:block th:unless="${#maps.isEmpty(d.rejected)}">
+                        <h4>Rejected rows</h4>
+                        <table class="compact">
+                            <tr th:each="m : ${d.rejected}"><td th:text="${m.key}">reason</td>
+                                <td class="num" th:text="${m.value}">1</td></tr>
+                        </table>
+                    </th:block>
+                    <th:block th:unless="${#maps.isEmpty(d.warnings)}">
+                        <h4>Warnings</h4>
+                        <table class="compact">
+                            <tr th:each="m : ${d.warnings}"><td th:text="${m.key}">reason</td>
+                                <td class="num" th:text="${m.value}">1</td></tr>
+                        </table>
+                    </th:block>
+                    <th:block th:unless="${#lists.isEmpty(d.notes)}">
+                        <h4>Notes</h4>
+                        <ul><li th:each="n : ${d.notes}" th:text="${n}">note</li></ul>
+                    </th:block>
+                </div>
+            </div>
+        </th:block>
+    </details>
+</main>
+</body>
+</html>

@@ -110,7 +110,7 @@ public class DefectService {
                 d.getAssigneeId() == null ? null : users.findDisplayNameById(d.getAssigneeId()).orElse(null),
                 users.findDisplayNameById(d.getReporterId()).orElse("Unknown user"), d.getExternalRef(),
                 d.getCreatedAt(), duplicateOf, duplicates, history, results,
-                DefectWorkflow.targetsFor(d.getStatus(), role));
+                DefectWorkflow.targetsFor(d.getStatus(), role), d.getSourceRef());
     }
 
     /** Files a defect as NEW, reported by the caller; with {@code resultId} it is linked to that failing result. */

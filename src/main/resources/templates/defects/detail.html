@@ -19,6 +19,8 @@
         <span th:text="${d.assigneeName != null ? 'Assigned to ' + d.assigneeName : 'Unassigned'}">Unassigned</span>
         <th:block th:if="${d.externalRef != null}"> · Ref <span class="id" th:text="${d.externalRef}">JIRA-1</span></th:block>
     </div>
+    <div class="source-ref" id="defect-source" th:if="${d.sourceRef != null}">Imported from
+        <span class="id" th:text="${d.sourceRef}">gitbugs:spark:1</span></div>
     <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
     <div class="alert err" id="defect-error" th:if="${error}" th:text="${error}">Error</div>
     <p class="alert ok" id="duplicate-of" th:if="${d.duplicateOf != null}">

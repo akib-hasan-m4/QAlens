@@ -14,6 +14,7 @@ import com.qalens.repository.TestRunRepository;
 import com.qalens.repository.TestResultRepository;
 import com.qalens.repository.DefectRepository;
 import com.qalens.repository.DefectTransitionRepository;
+import com.qalens.repository.ImportRunRepository;
 import com.qalens.repository.ResultDefectRepository;
 import com.qalens.repository.ResultAttachmentRepository;
 import com.qalens.repository.RequirementLinkRepository;
@@ -54,7 +55,7 @@ class ArchitectureTest {
             TestRunRepository.class.getName(), TestExecutionRepository.class.getName(),
             TestResultRepository.class.getName(), ResultAttachmentRepository.class.getName(),
             DefectRepository.class.getName(), DefectTransitionRepository.class.getName(),
-            ResultDefectRepository.class.getName());
+            ResultDefectRepository.class.getName(), ImportRunRepository.class.getName());
 
     private static final Set<String> UNCONSTRAINED_FINDERS =
             Set.of("findById", "getById", "getReferenceById", "findAllById", "findAll", "existsById", "deleteById");

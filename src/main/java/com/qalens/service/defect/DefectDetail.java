@@ -14,7 +14,7 @@ public record DefectDetail(Long id, String title, String description, DefectSeve
                            String component, DefectStatus status, Long assigneeId, String assigneeName,
                            String reporterName, String externalRef, OffsetDateTime createdAt,
                            DefectSummary duplicateOf, List<DefectSummary> duplicates, List<HistoryEntry> history,
-                           List<LinkedResult> results, List<DefectStatus> moves) {
+                           List<LinkedResult> results, List<DefectStatus> moves, String sourceRef) {
 
     public DefectDetail {
         duplicates = List.copyOf(duplicates);

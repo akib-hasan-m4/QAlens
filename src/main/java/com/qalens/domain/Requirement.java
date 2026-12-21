@@ -44,6 +44,9 @@ public class Requirement {
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private OffsetDateTime createdAt;
 
+    @Column(name = "source_ref", insertable = false, updatable = false)
+    private String sourceRef;
+
     protected Requirement() {
     }
 
@@ -97,5 +100,10 @@ public class Requirement {
 
     public OffsetDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    /** Where an imported row came from, e.g. {@code gitbugs:spark:13512345}; null for rows made in QAlens. */
+    public String getSourceRef() {
+        return sourceRef;
     }
 }

@@ -22,6 +22,8 @@
                th:classappend="${section == 'projects'} ? 'on'">Projects</a>
             <a th:if="${shell.orgAdmin}" th:href="@{/o/{s}/admin/users(s=${shell.orgSlug})}"
                th:classappend="${section == 'users'} ? 'on'">Users</a>
+            <a th:if="${shell.orgAdmin}" th:href="@{/o/{s}/admin/imports(s=${shell.orgSlug})}"
+               th:classappend="${section == 'imports'} ? 'on'">Imports</a>
         </nav>
         <th:block th:if="${shell.project != null}">
             <a class="proj" th:href="@{/o/{s}/projects/{id}(s=${shell.orgSlug},id=${shell.project.id})}">

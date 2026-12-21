@@ -79,6 +79,6 @@ public class RequirementService {
 
     private static RequirementView toView(Requirement r) {
         return new RequirementView(r.getId(), r.getProjectId(), r.getExtKey(), r.getTitle(), r.getBody(),
-                r.getStatus(), r.getPriority(), r.getCreatedAt());
+                r.getStatus(), r.getPriority(), r.getCreatedAt(), r.getSourceRef());
     }
 }

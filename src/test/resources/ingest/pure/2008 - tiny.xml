@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<req_document xmlns="req_document.xsd">
+<title>Tiny
+ Password Manager SRS</title>
+<p id="1"><title>Requirements</title>
+<req id="1"><text_body>REQ-1: The vault must be encrypted with AES-256. Keys are derived from the master password.</text_body></req>
+<req id="2"><text_body>The user can export entries:
+<itemize><item>as CSV</item><item>as XML</item></itemize></text_body></req>
+<req id="2"><text_body>Duplicate id requirement text here.</text_body></req>
+<req id="3"><text_body>   </text_body></req>
+</p>
+</req_document>

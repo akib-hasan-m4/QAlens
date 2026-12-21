@@ -148,3 +148,15 @@ fieldset.field legend { font-weight: 600; margin-bottom: 6px; }
 .narrow-input { width: 220px; }
 details.card summary { cursor: pointer; margin-bottom: 10px; }
 .linked-list { margin: 0; }
+
+/* M10: dataset imports */
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.compact td { padding: 3px 8px; font-size: 13px; }
+pre.cmd { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+    font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.import-run summary .muted { margin-left: 8px; font-size: 12px; }
+.import-run h4 { margin: 14px 0 6px; font-size: 13px; }
+.source-ref { font-size: 12px; color: var(--muted); }
+/* imported titles can hold long unbroken tokens (URLs, class names): let them wrap inside the card */
+td a { overflow-wrap: anywhere; }
+td.id { white-space: nowrap; }

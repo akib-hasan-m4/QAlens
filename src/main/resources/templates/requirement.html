@@ -13,6 +13,8 @@
         <span class="badge info" th:text="${requirement.status}">DRAFT</span>
         <span th:text="${requirement.priority}">MEDIUM</span> priority
     </div>
+    <div class="source-ref" id="requirement-source" th:if="${requirement.sourceRef != null}">Imported from
+        <span class="id" th:text="${requirement.sourceRef}">pure:keepass:1</span></div>
     <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
     <div class="card">
         <h3>Description</h3>
