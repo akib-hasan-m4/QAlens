@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Defect')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'defects')}">
+<main th:with="d=${defect}">
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/defects(s=${slug},p=${projectId})}">Defects</a> /
+        <span th:text="${'D' + d.id}">D1</span>
+    </div>
+    <h1 id="defect-title" th:text="${d.title}">Defect</h1>
+    <div class="sub">
+        <span id="defect-status"><th:block th:replace="~{defects/status :: status(${d.status})}"></th:block></span> ·
+        <th:block th:replace="~{defects/status :: severity(${d.severity})}"></th:block> severity ·
+        <span th:text="${#strings.capitalize(#strings.toLowerCase(d.priority.name()))} + ' priority'">Medium priority</span>
+        <th:block th:if="${d.component != null}"> · <span th:text="${d.component}">Checkout</span></th:block> ·
+        Reported by <span th:text="${d.reporterName}">Tom</span>
+        on <span th:text="${#temporals.format(d.createdAt, 'yyyy-MM-dd')}">2026-12-01</span> ·
+        <span th:text="${d.assigneeName != null ? 'Assigned to ' + d.assigneeName : 'Unassigned'}">Unassigned</span>
+        <th:block th:if="${d.externalRef != null}"> · Ref <span class="id" th:text="${d.externalRef}">JIRA-1</span></th:block>
+    </div>
+    <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
+    <div class="alert err" id="defect-error" th:if="${error}" th:text="${error}">Error</div>
+    <p class="alert ok" id="duplicate-of" th:if="${d.duplicateOf != null}">
+        Duplicate of
+        <a th:href="@{/o/{s}/projects/{p}/defects/{id}(s=${slug},p=${projectId},id=${d.duplicateOf.id})}"
+           th:text="${'D' + d.duplicateOf.id + ' ' + d.duplicateOf.title}">D1</a>
+        (<th:block th:text="${d.duplicateOf.status.label()}">New</th:block>)
+    </p>
+
+    <div class="grid">
+        <div>
+            <div class="card">
+                <h3>Description</h3>
+                <p class="result-comment" id="defect-description" th:if="${d.description != null}" th:text="${d.description}">Text</p>
+                <p class="muted" th:if="${d.description == null}">No description.</p>
+            </div>
+
+            <div class="card" id="linked-results">
+                <h3>Linked results</h3>
+                <p class="muted" th:if="${#lists.isEmpty(d.results)}">Not linked to any test result.</p>
+                <table th:unless="${#lists.isEmpty(d.results)}">
+                    <tr><th>When</th><th>Run</th><th>Test case</th><th>Outcome</th><th th:if="${mayReport}"></th></tr>
+                    <tr th:each="r : ${d.results}">
+                        <td th:text="${#temporals.format(r.executedAt, 'yyyy-MM-dd HH:mm')}">2026-12-01</td>
+                        <td th:text="${r.runName + (r.buildRef != null ? ' (' + r.buildRef + ')' : '')}">Run</td>
+                        <td><a th:href="@{/o/{s}/projects/{p}/runs/{run}/executions/{e}(s=${slug},p=${projectId},run=${r.runId},e=${r.executionId})}"
+                               th:text="${'C' + r.caseId + ' v' + r.versionNo + ' ' + r.caseTitle}">C1</a></td>
+                        <td><th:block th:replace="~{runs/status :: badge(${r.outcome})}"></th:block></td>
+                        <td th:if="${mayReport}">
+                            <form method="post" th:action="@{/o/{s}/projects/{p}/defects/{id}/links/{res}/remove(s=${slug},p=${projectId},id=${d.id},res=${r.resultId})}">
+                                <button class="btn s ghost" type="submit">Unlink</button>
+                            </form>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card" id="duplicates" th:if="${!#lists.isEmpty(d.duplicates)}">
+                <h3>Duplicates of this defect</h3>
+                <ul>
+                    <li th:each="x : ${d.duplicates}">
+                        <a th:href="@{/o/{s}/projects/{p}/defects/{id}(s=${slug},p=${projectId},id=${x.id})}"
+                           th:text="${'D' + x.id + ' ' + x.title}">D2</a>
+                        <small class="muted" th:text="${'reported by ' + x.reporterName}">reported by Tom</small>
+                    </li>
+                </ul>
+            </div>
+
+            <details class="card" id="edit-defect" th:if="${mayReport}" th:open="${editOpen == true}">
+                <summary><b>Edit details</b></summary>
+                <form method="post" th:action="@{/o/{s}/projects/{p}/defects/{id}(s=${slug},p=${projectId},id=${d.id})}"
+                      th:object="${form}">
+                    <div th:replace="~{defects/fields :: fields}"></div>
+                    <button class="btn p" type="submit">Save</button>
+                </form>
+            </details>
+        </div>
+
+        <div>
+            <div class="card" id="workflow">
+                <h3>Status</h3>
+                <p><th:block th:replace="~{defects/status :: status(${d.status})}"></th:block></p>
+                <p class="muted" id="no-moves" th:if="${#lists.isEmpty(d.moves)}"
+                   th:text="${d.status.isOpen() ? 'Your role cannot move this defect from here.' : 'This defect is done.'}">Done</p>
+                <form method="post" class="move" th:each="m : ${d.moves}" th:id="${'move-' + m.name()}"
+                      th:action="@{/o/{s}/projects/{p}/defects/{id}/transition(s=${slug},p=${projectId},id=${d.id})}">
+                    <input type="hidden" name="from" th:value="${d.status}">
+                    <input type="hidden" name="to" th:value="${m}">
+                    <div class="field" th:if="${m.name() == 'DUPLICATE'}">
+                        <label th:for="${'dup-' + d.id}">Duplicate of defect number</label>
+                        <input class="input" th:id="${'dup-' + d.id}" name="duplicateOfId" type="number" min="1" required placeholder="e.g. 12">
+                    </div>
+                    <textarea name="comment" rows="2" maxlength="4000" placeholder="Comment (optional)"
+                              th:aria-label="${'Comment for ' + m.label()}"></textarea>
+                    <button class="btn" type="submit" th:classappend="${m.name() == 'REJECTED' or m.name() == 'DUPLICATE'} ? '' : 'p'">
+                        <th:block th:replace="~{defects/status :: move(${m})}"></th:block>
+                        <th:block th:if="${m.name() == 'DUPLICATE'}">Mark as duplicate</th:block>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card" id="history">
+                <h3>History</h3>
+                <ul class="history">
+                    <li>
+                        <small class="muted" th:text="${#temporals.format(d.createdAt, 'yyyy-MM-dd HH:mm')}">2026-12-01</small>
+                        Filed by <span th:text="${d.reporterName}">Tom</span>
+                    </li>
+                    <li th:each="h : ${d.history}">
+                        <small class="muted" th:text="${#temporals.format(h.at, 'yyyy-MM-dd HH:mm')}">2026-12-01</small>
+                        <span th:text="${h.byName}">Dan</span>:
+                        <span th:text="${h.from.label() + ' → ' + h.to.label()}">New → Triaged</span>
+                        <div class="result-comment" th:if="${h.comment != null}" th:text="${h.comment}">Comment</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

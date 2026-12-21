@@ -104,6 +104,14 @@ public class ResultService {
         }
     }
 
+    /** 404 unless the result belongs to this execution of this run of this project. */
+    @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER', 'VIEWER')")
+    @Transactional(readOnly = true)
+    public void requireResult(Long projectId, Long runId, Long executionId, Long resultId) {
+        TestExecution execution = scopedExecution(scopedRun(projectId, runId), executionId);
+        results.findByIdAndExecutionId(resultId, execution.getId()).orElseThrow(ResourceNotFoundException::new);
+    }
+
     @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER', 'VIEWER')")
     @Transactional(readOnly = true)
     public ExecutionResults history(Long projectId, Long runId, Long executionId) {

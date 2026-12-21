@@ -98,6 +98,29 @@
                     <small class="muted" th:text="${a.contentType + ' · ' + a.size()}">image/png · 12 KB</small>
                 </li>
             </ul>
+            <div class="linked-defects" th:with="linked=${linkedDefects.get(r.id)}"
+                 th:if="${linkedDefects.get(r.id) != null or (mayReport and (r.outcome.name() == 'FAIL' or r.outcome.name() == 'BLOCKED'))}">
+                <p class="linked-list" th:if="${linked != null}">
+                    <b>Defects:</b>
+                    <th:block th:each="ld, s : ${linked}">
+                        <a th:href="@{/o/{sl}/projects/{p}/defects/{id}(sl=${slug},p=${projectId},id=${ld.id})}"
+                           th:text="${'D' + ld.id + ' ' + ld.title}">D1</a>
+                        <th:block th:replace="~{defects/status :: status(${ld.status})}"></th:block><th:block th:unless="${s.last}">, </th:block>
+                    </th:block>
+                </p>
+                <div class="actions" th:if="${mayReport and (r.outcome.name() == 'FAIL' or r.outcome.name() == 'BLOCKED')}">
+                    <a class="btn s p" th:id="${'log-defect-' + r.id}"
+                       th:href="@{/o/{sl}/projects/{p}/defects/new(sl=${slug},p=${projectId},resultId=${r.id})}">Log defect</a>
+                    <form method="post" th:if="${!#lists.isEmpty(linkChoices)}"
+                          th:action="@{/o/{sl}/projects/{p}/runs/{run}/executions/{ex}/results/{res}/defects(sl=${slug},p=${projectId},run=${run.id},ex=${e.id},res=${r.id})}">
+                        <select name="defectId" th:aria-label="${'Existing defect to link'}" required>
+                            <option value="">Link an existing defect…</option>
+                            <option th:each="c : ${linkChoices}" th:value="${c.id}" th:text="${'D' + c.id + ' ' + c.title}">D1</option>
+                        </select>
+                        <button class="btn s" type="submit">Link</button>
+                    </form>
+                </div>
+            </div>
             <form class="actions" method="post" enctype="multipart/form-data" th:if="${editable}"
                   th:action="@{/o/{s}/projects/{p}/runs/{run}/executions/{ex}/results/{res}/attachments(s=${slug},p=${projectId},run=${run.id},ex=${e.id},res=${r.id})}">
                 <input type="file" name="files" multiple th:aria-label="${'Add evidence to this result'}">

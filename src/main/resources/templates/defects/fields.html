@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="fields">
+    <div class="field">
+        <label for="title">Title</label>
+        <input class="input" id="title" type="text" th:field="*{title}" maxlength="500" required>
+        <div class="alert err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Invalid</div>
+    </div>
+    <div class="field">
+        <label for="description">Description <small class="muted">(what happens, what should happen, how to reproduce)</small></label>
+        <textarea id="description" rows="8" maxlength="10000" th:field="*{description}"></textarea>
+        <div class="alert err" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Invalid</div>
+    </div>
+    <div class="row2">
+        <div class="field">
+            <label for="severity">Severity</label>
+            <select id="severity" th:field="*{severity}">
+                <option th:each="v : ${severities}" th:value="${v}" th:text="${#strings.capitalize(#strings.toLowerCase(v.name()))}">Medium</option>
+            </select>
+            <div class="alert err" th:if="${#fields.hasErrors('severity')}">Pick a severity</div>
+        </div>
+        <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" th:field="*{priority}">
+                <option th:each="v : ${priorities}" th:value="${v}" th:text="${#strings.capitalize(#strings.toLowerCase(v.name()))}">Medium</option>
+            </select>
+            <div class="alert err" th:if="${#fields.hasErrors('priority')}">Pick a priority</div>
+        </div>
+        <div class="field">
+            <label for="component">Component <small class="muted">(optional)</small></label>
+            <input class="input" id="component" type="text" maxlength="100" th:field="*{component}" placeholder="Checkout">
+            <div class="alert err" th:if="${#fields.hasErrors('component')}" th:errors="*{component}">Invalid</div>
+        </div>
+    </div>
+    <div class="row2">
+        <div class="field">
+            <label for="assigneeId">Assignee</label>
+            <select id="assigneeId" th:field="*{assigneeId}">
+                <option value="">Unassigned</option>
+                <option th:each="a : ${assignees}" th:value="${a.userId}" th:text="${a.displayName}">Dan</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="externalRef">External reference <small class="muted">(optional, e.g. a ticket number)</small></label>
+            <input class="input" id="externalRef" type="text" maxlength="100" th:field="*{externalRef}">
+            <div class="alert err" th:if="${#fields.hasErrors('externalRef')}" th:errors="*{externalRef}">Invalid</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

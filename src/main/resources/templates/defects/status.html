@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="status(s)" th:switch="${s?.name()}">
+    <span th:case="'NEW'" class="badge info">New</span>
+    <span th:case="'TRIAGED'" class="badge info">Triaged</span>
+    <span th:case="'IN_PROGRESS'" class="badge block">In progress</span>
+    <span th:case="'RESOLVED'" class="badge pass">Resolved</span>
+    <span th:case="'VERIFIED'" class="badge pass">Verified</span>
+    <span th:case="'CLOSED'" class="badge skip">Closed</span>
+    <span th:case="'REJECTED'" class="badge skip">Rejected</span>
+    <span th:case="'DUPLICATE'" class="badge skip">Duplicate</span>
+    <span th:case="*" class="badge un" th:text="${s}">?</span>
+</th:block>
+<th:block th:fragment="severity(v)" th:switch="${v?.name()}">
+    <span th:case="'CRITICAL'" class="badge fail">Critical</span>
+    <span th:case="'HIGH'" class="badge block">High</span>
+    <span th:case="'MEDIUM'" class="badge info">Medium</span>
+    <span th:case="*" class="badge skip">Low</span>
+</th:block>
+<!-- The button text for moving to a status, worded as an action. -->
+<th:block th:fragment="move(s)" th:switch="${s?.name()}">
+    <th:block th:case="'TRIAGED'">Triage</th:block>
+    <th:block th:case="'IN_PROGRESS'">Start work</th:block>
+    <th:block th:case="'RESOLVED'">Mark resolved</th:block>
+    <th:block th:case="'VERIFIED'">Verify fix</th:block>
+    <th:block th:case="'CLOSED'">Close</th:block>
+    <th:block th:case="'REJECTED'">Reject</th:block>
+    <th:block th:case="'DUPLICATE'"></th:block>
+    <th:block th:case="*" th:text="${s.label()}">Move</th:block>
+</th:block>
+</body>
+</html>

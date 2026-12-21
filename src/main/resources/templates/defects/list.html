@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Defects')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'defects')}">
+<main>
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        Defects
+    </div>
+    <div class="head">
+        <h1>Defects</h1>
+        <a class="btn p" id="new-defect" th:if="${mayReport}"
+           th:href="@{/o/{s}/projects/{p}/defects/new(s=${slug},p=${projectId})}">File a defect</a>
+    </div>
+    <div class="card">
+        <form class="actions" method="get" id="defect-filter" th:action="@{/o/{s}/projects/{p}/defects(s=${slug},p=${projectId})}">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="open" th:selected="${filter.status == 'open'}">Open</option>
+                <option value="all" th:selected="${filter.status == 'all'}">All</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label()}"
+                        th:selected="${filter.status == s.name()}">New</option>
+            </select>
+            <label for="q">Search</label>
+            <input class="input narrow-input" id="q" name="q" type="search" maxlength="100" th:value="${filter.q}"
+                   placeholder="Title or component">
+            <label class="check"><input type="checkbox" name="mine" value="true" th:checked="${filter.mine}"> Assigned to me</label>
+            <button class="btn" type="submit">Apply</button>
+        </form>
+    </div>
+    <div class="card">
+        <p id="no-defects" th:if="${#lists.isEmpty(defects)}">No defects match.</p>
+        <table id="defects" th:unless="${#lists.isEmpty(defects)}">
+            <tr><th>ID</th><th>Title</th><th>Severity</th><th>Priority</th><th>Component</th><th>Assignee</th><th>Status</th></tr>
+            <tr th:each="d : ${defects}">
+                <td class="id" th:text="${'D' + d.id}">D1</td>
+                <td><a th:href="@{/o/{s}/projects/{p}/defects/{id}(s=${slug},p=${projectId},id=${d.id})}"
+                       th:text="${d.title}">Title</a></td>
+                <td><th:block th:replace="~{defects/status :: severity(${d.severity})}"></th:block></td>
+                <td th:text="${#strings.capitalize(#strings.toLowerCase(d.priority.name()))}">Medium</td>
+                <td th:text="${d.component}">Checkout</td>
+                <td><span th:if="${d.assigneeName != null}" th:text="${d.assigneeName}">Dan</span>
+                    <span class="muted" th:if="${d.assigneeName == null}">Unassigned</span></td>
+                <td><th:block th:replace="~{defects/status :: status(${d.status})}"></th:block></td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

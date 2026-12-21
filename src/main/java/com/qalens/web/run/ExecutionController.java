@@ -2,6 +2,7 @@ package com.qalens.web.run;
 
 import com.qalens.common.RuleViolationException;
 import com.qalens.domain.ResultOutcome;
+import com.qalens.service.defect.DefectService;
 import com.qalens.service.run.EvidenceFile;
 import com.qalens.service.run.RecordedResult;
 import com.qalens.service.run.ResultForm;
@@ -47,10 +48,12 @@ public class ExecutionController {
 
     private final RunService runs;
     private final ResultService results;
+    private final DefectService defects;
 
-    public ExecutionController(RunService runs, ResultService results) {
+    public ExecutionController(RunService runs, ResultService results, DefectService defects) {
         this.runs = runs;
         this.results = results;
+        this.defects = defects;
     }
 
     @GetMapping
@@ -93,6 +96,27 @@ public class ExecutionController {
         return "redirect:" + base(slug, projectId, runId, executionId);
     }
 
+    /** Links a failed or blocked result to an existing defect of the project. */
+    @PostMapping("/results/{resultId}/defects")
+    String linkDefect(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long runId,
+                      @PathVariable Long executionId, @PathVariable Long resultId,
+                      @RequestParam(required = false) Long defectId, RedirectAttributes redirect) {
+        if (defectId == null) {
+            redirect.addFlashAttribute(ERROR, "Choose the defect to link.");
+        } else {
+            try {
+                // Scope the result to this execution first, so a result id from elsewhere is a 404 here too.
+                results.requireResult(projectId, runId, executionId, resultId);
+                boolean added = defects.link(projectId, resultId, defectId);
+                redirect.addFlashAttribute(NOTICE, added ? "Linked to D" + defectId + "."
+                        : "That defect was already linked to this result.");
+            } catch (RuleViolationException e) {
+                redirect.addFlashAttribute(ERROR, e.getMessage());
+            }
+        }
+        return "redirect:" + base(slug, projectId, runId, executionId);
+    }
+
     /** Sent as a download under the stored type, never inline, so an uploaded page or SVG cannot run here. */
     @GetMapping("/results/{resultId}/attachments/{attachmentId}")
     ResponseEntity<Resource> download(@PathVariable Long projectId, @PathVariable Long runId,
@@ -117,7 +141,13 @@ public class ExecutionController {
         model.addAttribute("projectId", projectId);
         model.addAttribute("mayEdit", runs.mayEdit(projectId));
         model.addAttribute("detail", detail);
-        model.addAttribute("history", results.history(projectId, runId, executionId));
+        var history = results.history(projectId, runId, executionId);
+        boolean mayReport = defects.mayReport(projectId);
+        model.addAttribute("history", history);
+        model.addAttribute("mayReport", mayReport);
+        model.addAttribute("linkedDefects", defects.defectsOfResults(projectId,
+                history.results().stream().map(r -> r.id()).toList()));
+        model.addAttribute("linkChoices", mayReport ? defects.linkChoices(projectId) : List.of());
         model.addAttribute("form", form);
         model.addAttribute("outcomes", ResultOutcome.values());
         model.addAttribute("maxFiles", ResultService.MAX_FILES_PER_UPLOAD);

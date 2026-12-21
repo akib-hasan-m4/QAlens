@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('New defect')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'defects')}">
+<main>
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}(s=${slug},p=${projectId})}" th:text="${shell.project.name}">Project</a> /
+        <a th:href="@{/o/{s}/projects/{p}/defects(s=${slug},p=${projectId})}">Defects</a> / New
+    </div>
+    <h1>File a defect</h1>
+    <div class="sub" id="source-result" th:if="${source != null}">
+        Linked from result:
+        <a th:href="@{/o/{s}/projects/{p}/runs/{r}/executions/{e}(s=${slug},p=${projectId},r=${source.runId},e=${source.executionId})}"
+           th:text="${source.runName + ' · C' + source.caseId + ' ' + source.caseTitle}">Run · C1</a>
+        <th:block th:replace="~{runs/status :: badge(${source.outcome})}"></th:block>
+    </div>
+    <div class="alert err" id="defect-error" th:if="${error}" th:text="${error}">Error</div>
+    <form class="card" method="post" id="defect-form" th:action="@{/o/{s}/projects/{p}/defects(s=${slug},p=${projectId})}"
+          th:object="${form}">
+        <input type="hidden" th:field="*{resultId}">
+        <div th:replace="~{defects/fields :: fields}"></div>
+        <button class="btn p" type="submit">File defect</button>
+        <a class="btn" th:href="@{/o/{s}/projects/{p}/defects(s=${slug},p=${projectId})}">Cancel</a>
+    </form>
+</main>
+</body>
+</html>
