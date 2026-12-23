@@ -160,3 +160,41 @@ pre.cmd { background: var(--bg); border: 1px solid var(--border); border-radius:
 /* imported titles can hold long unbroken tokens (URLs, class names): let them wrap inside the card */
 td a { overflow-wrap: anywhere; }
 td.id { white-space: nowrap; }
+
+/* M11: duplicate and triage suggestions */
+.grid.wide-side { grid-template-columns: 1fr 380px; }
+.ai .draft.dup a { font-weight: 600; overflow-wrap: anywhere; }
+.sim-bar { display: block; width: 100%; height: 6px; margin: 6px 0 2px; appearance: none; border: 0;
+    border-radius: 3px; background: #ece9ff; overflow: hidden; }
+.sim-bar::-webkit-progress-bar { background: #ece9ff; border-radius: 3px; }
+.sim-bar::-webkit-progress-value { background: var(--accent); border-radius: 3px; }
+.sim-bar::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
+.ai .draft.dup .btn { margin-top: 8px; }
+.triage-h { margin: 16px 0 4px; font-size: 13px; }
+.triage-h small { font-weight: 400; }
+.triage-row { background: #fff; border: 1px solid var(--ai-b); border-radius: 8px; padding: 8px 12px; margin-top: 8px;
+    font-size: 13px; }
+.triage-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.triage-line form { margin: 0; }
+.triage-row small { display: block; }
+.ai .triage-row small.muted { color: var(--muted); }
+.badge.src-ai { background: var(--accent-soft); color: var(--accent); }
+.badge.src-vote { background: #eef2f6; color: #475467; }
+.badge.src-fallback { background: #fff4e5; color: #b45309; }
+.neighbours { margin-top: 12px; font-size: 13px; }
+.neighbours summary { cursor: pointer; color: var(--muted); }
+.used { outline: 2px solid var(--accent); outline-offset: 1px; transition: outline-color 1.2s; }
+.ai-settings dt { font-weight: 600; margin-top: 8px; }
+.ai-settings dd { margin: 2px 0 0; color: var(--muted); }
+.choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+.choice input { margin-top: 3px; }
+.choice small { display: block; color: var(--muted); }
+/* the neighbour table sits in the 320px side column: tight cells, ids on one line, long components wrap */
+.neighbours table { width: 100%; table-layout: fixed; }
+.neighbours th, .neighbours td { padding: 3px 4px; font-size: 12px; }
+.neighbours th:nth-child(1), .neighbours td:nth-child(1) { width: 58px; white-space: nowrap; }
+.neighbours th:nth-child(2), .neighbours td:nth-child(2) { width: 36px; }
+.neighbours th:nth-child(3), .neighbours td:nth-child(3),
+.neighbours th:nth-child(4), .neighbours td:nth-child(4) { width: 54px; }
+.neighbours td:nth-child(5) { overflow-wrap: anywhere; }

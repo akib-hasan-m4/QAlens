@@ -1,7 +1,9 @@
 package com.qalens.ai;
 
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -20,9 +22,15 @@ import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.ai.ollama.api.OllamaOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
-/** Calls the local Ollama server in JSON mode with a low temperature, bounded by a hard timeout. */
+/**
+ * Calls the local Ollama server, bounded by a hard timeout. Chat uses JSON mode with a low temperature. Decisions go
+ * to a separate small model through {@code /api/generate} with thinking off and a few output tokens, optionally
+ * pinned to the CPU ({@code num_gpu: 0}) so the GPU stays free for the chat and embedding models.
+ */
 @Component
 @ConditionalOnProperty(name = "qalens.ai.provider", havingValue = "ollama", matchIfMissing = true)
 class OllamaAiClient implements AiClient {
@@ -33,16 +41,45 @@ class OllamaAiClient implements AiClient {
     private final String configuredModel;
     private final String configuredEmbeddingModel;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    private final RestClient ollama;
+    private final AiModels models;
 
     OllamaAiClient(ChatModel chatModel, EmbeddingModel embeddingModel,
             @Value("${qalens.ai.timeout:90s}") Duration timeout,
             @Value("${spring.ai.ollama.chat.options.model:unknown}") String configuredModel,
-            @Value("${spring.ai.ollama.embedding.options.model:unknown}") String configuredEmbeddingModel) {
+            @Value("${spring.ai.ollama.embedding.options.model:unknown}") String configuredEmbeddingModel,
+            @Value("${spring.ai.ollama.base-url:http://localhost:11434}") String baseUrl, AiModels models) {
         this.chatModel = chatModel;
         this.embeddingModel = embeddingModel;
         this.timeout = timeout;
         this.configuredModel = configuredModel;
         this.configuredEmbeddingModel = configuredEmbeddingModel;
+        this.ollama = RestClient.builder().baseUrl(baseUrl).build();
+        this.models = models;
+    }
+
+    @Override
+    public AiCompletion decide(AiPrompt prompt) {
+        Map<String, Object> options = new LinkedHashMap<>();
+        options.put("temperature", 0);
+        options.put("num_predict", AiModels.DECISION_MAX_TOKENS);
+        if (models.decisionOnCpu()) {
+            options.put("num_gpu", 0);
+        }
+        Map<String, Object> body = Map.of("model", models.decisionModel(), "prompt", prompt.user(), "stream", false,
+                "think", false, "options", options);
+        Map<?, ?> response = withTimeout(() -> ollama.post().uri("/api/generate")
+                .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(Map.class),
+                models.decisionTimeout());
+        if (response == null || !(response.get("response") instanceof String text)) {
+            throw new AiUnavailableException("The decision model returned no answer");
+        }
+        return new AiCompletion(text, models.decisionModel(), number(response.get("prompt_eval_count")),
+                number(response.get("eval_count")));
+    }
+
+    private static Integer number(Object value) {
+        return value instanceof Number n ? n.intValue() : null;
     }
 
     @Override
@@ -78,6 +115,10 @@ class OllamaAiClient implements AiClient {
     }
 
     private <T> T withTimeout(Callable<T> work) {
+        return withTimeout(work, timeout);
+    }
+
+    private <T> T withTimeout(Callable<T> work, Duration timeout) {
         Future<T> call = executor.submit(work);
         try {
             return call.get(timeout.toMillis(), TimeUnit.MILLISECONDS);

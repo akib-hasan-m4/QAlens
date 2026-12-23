@@ -9,6 +9,14 @@ public interface AiClient {
     AiCompletion complete(AiPrompt prompt);
 
     /**
+     * Asks the decision model to pick one lettered option. Only {@code prompt.user()} is sent: the decision model
+     * carries its own fixed instruction. The answer text should be a single letter; callers must still check it.
+     *
+     * @throws AiUnavailableException when the model cannot be reached or does not answer in time
+     */
+    AiCompletion decide(AiPrompt prompt);
+
+    /**
      * Embeds each text into a {@value #DIMENSIONS}-dimensional vector.
      *
      * @throws AiUnavailableException when the model cannot be reached or does not answer in time

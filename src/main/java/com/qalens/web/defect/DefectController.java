@@ -11,6 +11,8 @@ import com.qalens.service.defect.DefectForm;
 import com.qalens.service.defect.DefectService;
 import com.qalens.service.defect.LinkedResult;
 import com.qalens.service.defect.TransitionForm;
+import com.qalens.service.triage.DefectSuggestionService;
+import com.qalens.service.triage.TriageApplyForm;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -35,9 +37,11 @@ public class DefectController {
     private static final String ERROR = "error";
 
     private final DefectService defects;
+    private final DefectSuggestionService suggestions;
 
-    public DefectController(DefectService defects) {
+    public DefectController(DefectService defects, DefectSuggestionService suggestions) {
         this.defects = defects;
+        this.suggestions = suggestions;
     }
 
     @GetMapping
@@ -71,7 +75,8 @@ public class DefectController {
 
     @PostMapping
     String create(@PathVariable String slug, @PathVariable Long projectId,
-                  @Valid @ModelAttribute("form") DefectForm form, BindingResult errors, Model model,
+                  @Valid @ModelAttribute("form") DefectForm form, BindingResult errors,
+                  @RequestParam(required = false) Long duplicateOfId, Model model,
                   HttpServletResponse response, RedirectAttributes redirect) {
         LinkedResult source = null;
         try {
@@ -80,9 +85,9 @@ public class DefectController {
                 response.setStatus(HttpStatus.BAD_REQUEST.value());
                 return newPage(slug, projectId, form, source, model);
             }
-            Long id = defects.create(projectId, form);
-            redirect.addFlashAttribute(NOTICE, source == null ? "Defect filed."
-                    : "Defect filed and linked to the result.");
+            Long id = defects.create(projectId, form, duplicateOfId);
+            redirect.addFlashAttribute(NOTICE, duplicateOfId != null ? "Defect filed as a duplicate."
+                    : source == null ? "Defect filed." : "Defect filed and linked to the result.");
             return "redirect:" + base(slug, projectId) + "/" + id;
         } catch (RuleViolationException e) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
@@ -135,6 +140,43 @@ public class DefectController {
             redirect.addFlashAttribute(NOTICE, "Moved to " + form.to().label() + ".");
         } catch (RuleViolationException e) {
             redirect.addFlashAttribute(ERROR, e.getMessage());
+        }
+        return "redirect:" + base(slug, projectId) + "/" + id;
+    }
+
+    /** Duplicate and triage suggestions for the new-defect form, as the user types (HTMX, debounced). */
+    @PostMapping("/suggestions")
+    String draftSuggestions(@PathVariable String slug, @PathVariable Long projectId,
+                            @RequestParam(required = false) String title,
+                            @RequestParam(required = false) String description, Model model) {
+        model.addAttribute("slug", slug);
+        model.addAttribute("projectId", projectId);
+        model.addAttribute("s", suggestions.forDraft(projectId, title, description));
+        model.addAttribute("mayMarkDuplicate", defects.mayMarkDuplicate(projectId));
+        return "defects/suggestions :: draft";
+    }
+
+    /** Similar defects and triage suggestions for a filed defect (HTMX, loaded with the page). */
+    @PostMapping("/{id}/suggestions")
+    String defectSuggestions(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long id,
+                             Model model) {
+        model.addAttribute("slug", slug);
+        model.addAttribute("projectId", projectId);
+        model.addAttribute("s", suggestions.forDefect(projectId, id));
+        model.addAttribute("defect", defects.view(projectId, id));
+        return "defects/suggestions :: filed";
+    }
+
+    /** Applies the triage suggestions the user accepted. */
+    @PostMapping("/{id}/triage")
+    String applyTriage(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long id,
+                       @Valid @ModelAttribute TriageApplyForm form, BindingResult errors,
+                       RedirectAttributes redirect) {
+        if (errors.hasErrors() || form.isEmpty()) {
+            redirect.addFlashAttribute(ERROR, "Choose a suggestion to apply.");
+        } else {
+            suggestions.apply(projectId, id, form);
+            redirect.addFlashAttribute(NOTICE, "Triage suggestion applied.");
         }
         return "redirect:" + base(slug, projectId) + "/" + id;
     }

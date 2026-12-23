@@ -31,6 +31,12 @@ class StubAiClient implements AiClient {
         return new AiCompletion(CANNED, "stub", 0, 0);
     }
 
+    /** Always the first option, so tests can tell a model decision from a neighbour vote. */
+    @Override
+    public AiCompletion decide(AiPrompt prompt) {
+        return new AiCompletion("A", "stub-decision", 0, 1);
+    }
+
     @Override
     public AiEmbeddings embed(List<String> texts) {
         return new AiEmbeddings(texts.stream().map(StubAiClient::bagOfWords).toList(), "stub", 0);

@@ -57,6 +57,26 @@ qalens:
   ai:
     provider: ${QALENS_AI_PROVIDER:ollama}
     timeout: 90s
+    decision:
+      # triage decisions (M11), only when an organisation admin turns AI triage on
+      model: ${QALENS_DECISION_MODEL:tev1:0.8b}
+      # num_gpu 0: keep the small decision model on the CPU so the GPU stays free for chat and embeddings
+      cpu-only: ${QALENS_DECISION_CPU_ONLY:true}
+      # the first call loads the model, a few seconds; later calls take about 0.1 s
+      timeout: 20s
+  duplicates:
+    # cosine similarity at or above which a defect is offered as a possible duplicate; calibrated for all-minilm by
+    # the M11 evaluation: best F1 over the top-5 shown on the GitBugs TRAIN pairs (eval/results/m11-2026-12-24.md).
+    # Recalibrate if the embedding model changes.
+    min-similarity: 0.78
+    limit: 5
+    # fewer characters than this (title and description together) do not search
+    min-text: 12
+    # embed new and edited defects in the background after they are saved
+    embed-on-save: true
+  triage:
+    # how many nearest defects vote on severity, priority and component
+    neighbours: 10
   impact:
     # cosine similarity below this is not suggested at all; a weighted score at or above run-first is "Run first"
     min-similarity: 0.35

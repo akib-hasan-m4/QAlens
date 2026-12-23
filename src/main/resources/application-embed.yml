@@ -1,0 +1,12 @@
+# Command-line defect embedding (M11): no web server, quiet SQL logging, exit when done.
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    com.qalens: INFO
+    org.hibernate.SQL: WARN

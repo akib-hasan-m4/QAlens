@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('AI settings')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'ai')}">
+<main>
+    <div class="crumbs" th:text="${shell.orgName}">Acme Corp</div>
+    <h1>AI settings</h1>
+    <div class="sub">How defect suggestions are made in this organisation. Suggestions are advice only: people
+        confirm or change every value, and nothing is merged or changed automatically.</div>
+    <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
+
+    <div class="grid">
+        <div>
+            <form class="card" method="post" id="triage-mode" th:action="@{/o/{s}/admin/ai/triage(s=${slug})}">
+                <h3>Triage suggestions</h3>
+                <p class="muted">Severity, priority and component are suggested from the defects most similar to the
+                    one being triaged.</p>
+                <label class="choice" for="mode-vote">
+                    <input type="radio" id="mode-vote" name="enabled" value="false" th:checked="${!ai.triageAiEnabled}">
+                    <span><b>Neighbour vote</b> (default)
+                        <small>The 10 most similar past defects vote; closer ones count for more. Fast, free,
+                            and every suggestion shows the defects behind it.</small></span>
+                </label>
+                <label class="choice" for="mode-ai">
+                    <input type="radio" id="mode-ai" name="enabled" value="true" th:checked="${ai.triageAiEnabled}">
+                    <span><b>Neighbour vote + AI decision model</b>
+                        <small>The decision model <b th:text="${ai.decisionModel}">tev1:0.8b</b> reads the defect
+                            and the vote, then picks severity and priority. If it fails or answers badly, the vote is
+                            shown instead. Component always comes from the vote.</small></span>
+                </label>
+                <button class="btn p" type="submit" id="save-triage-mode">Save</button>
+                <p class="tag" th:if="${ai.updatedBy != null}"
+                   th:text="${'Last changed by ' + ai.updatedBy + ' on ' + #temporals.format(ai.updatedAt, 'yyyy-MM-dd HH:mm')}">
+                    Last changed by Admin</p>
+            </form>
+        </div>
+        <div class="card ai-settings" id="models">
+            <h3>Models</h3>
+            <dl>
+                <dt>Embeddings (duplicates, neighbours)</dt>
+                <dd><span th:text="${ai.embeddingModel}">all-minilm</span> ·
+                    <span id="embedded" th:text="${#numbers.formatInteger(ai.embeddedDefects, 1, 'COMMA') + ' of '
+                        + #numbers.formatInteger(ai.defects, 1, 'COMMA') + ' defects embedded'}">0 of 0</span></dd>
+                <dt>Duplicate threshold</dt>
+                <dd th:text="${#numbers.formatInteger(ai.duplicateThreshold * 100, 1) + '% similarity'}">60%</dd>
+                <dt>Triage decisions</dt>
+                <dd><span th:text="${ai.decisionModel}">tev1:0.8b</span> ·
+                    <span th:text="${ai.decisionOnCpu ? 'runs on the CPU' : 'may use the GPU'}">CPU</span></dd>
+                <dt>Test case generation</dt>
+                <dd th:text="${ai.chatModel}">granite4.1:3b</dd>
+            </dl>
+            <p class="tag">Models are set in the server configuration. Embed existing defects with the
+                <code>embed</code> profile.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

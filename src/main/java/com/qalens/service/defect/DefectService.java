@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -61,10 +62,12 @@ public class DefectService {
     private final UserProjectRoleRepository memberships;
     private final AppUserRepository users;
     private final ProjectAccess access;
+    private final ApplicationEventPublisher events;
 
     public DefectService(DefectRepository defects, DefectTransitionRepository transitions,
                          ResultDefectRepository links, TestCaseVersionRepository versions,
-                         UserProjectRoleRepository memberships, AppUserRepository users, ProjectAccess access) {
+                         UserProjectRoleRepository memberships, AppUserRepository users, ProjectAccess access,
+                         ApplicationEventPublisher events) {
         this.defects = defects;
         this.transitions = transitions;
         this.links = links;
@@ -72,6 +75,7 @@ public class DefectService {
         this.memberships = memberships;
         this.users = users;
         this.access = access;
+        this.events = events;
     }
 
     /** Presentation hint for showing the file, edit and link controls; the write methods enforce the same rule. */
@@ -117,15 +121,48 @@ public class DefectService {
     @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER')")
     @Transactional
     public Long create(Long projectId, DefectForm form) {
+        return create(projectId, form, null);
+    }
+
+    /**
+     * Files a defect; with {@code duplicateOfId} (chosen from the duplicate suggestions) it is then moved from NEW to
+     * DUPLICATE through the same checks as any other transition, so a role that may not mark duplicates gets a 403
+     * and nothing is filed.
+     */
+    @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER')")
+    @Transactional
+    public Long create(Long projectId, DefectForm form, Long duplicateOfId) {
         ResultContextRow source = form.resultId() == null ? null : linkableResult(projectId, form.resultId());
         requireAssignable(projectId, form.assigneeId());
-        Defect d = new Defect(projectId, ProjectAccess.currentUser().getId());
+        Long me = ProjectAccess.currentUser().getId();
+        Defect d = new Defect(projectId, me);
         apply(d, form);
         Defect saved = defects.save(d);
         if (source != null) {
             links.save(new ResultDefect(source.getResultId(), saved.getId()));
         }
+        if (duplicateOfId != null) {
+            DefectWorkflow.Transition move = DefectWorkflow.find(DefectStatus.NEW, DefectStatus.DUPLICATE)
+                    .orElseThrow();
+            String role = memberships.findRoleName(me, projectId).orElseThrow(ResourceNotFoundException::new);
+            if (!move.roles().contains(role)) {
+                throw new AccessDeniedException("Role " + role + " may not mark a defect as a duplicate");
+            }
+            Long original = original(projectId, saved, duplicateOfId);
+            saved.moveTo(DefectStatus.DUPLICATE, original);
+            transitions.save(new DefectTransition(saved.getId(), DefectStatus.NEW, DefectStatus.DUPLICATE,
+                    "Marked as a duplicate when filed, from the duplicate suggestions.", me));
+        }
+        events.publishEvent(new DefectTextChanged(projectId, saved.getId(), saved.getTitle(),
+                saved.getDescription()));
         return saved.getId();
+    }
+
+    /** Whether the caller's role may mark a NEW defect as a duplicate; a hint for showing that button. */
+    @Transactional(readOnly = true)
+    public boolean mayMarkDuplicate(Long projectId) {
+        return DefectWorkflow.find(DefectStatus.NEW, DefectStatus.DUPLICATE)
+                .map(m -> access.hasRole(projectId, m.roles().toArray(String[]::new))).orElse(false);
     }
 
     @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER')")
@@ -134,6 +171,7 @@ public class DefectService {
         Defect d = scoped(projectId, id);
         requireAssignable(projectId, form.assigneeId());
         apply(d, form);
+        events.publishEvent(new DefectTextChanged(projectId, d.getId(), d.getTitle(), d.getDescription()));
     }
 
     /**

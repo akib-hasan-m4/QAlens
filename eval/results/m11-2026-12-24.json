@@ -1,0 +1,345 @@
+{
+  "date" : "2026-12-24",
+  "embeddingModel" : "all-minilm",
+  "embeddedDefects" : 198335,
+  "duplicates" : {
+    "dataset" : "GitBugs duplicate pairs (Cassandra, Hadoop, HBase, Spark)",
+    "trainQueries" : 362,
+    "testQueries" : 177,
+    "recallAt1" : 0.328,
+    "recallAt5" : 0.537,
+    "recallAt10" : 0.621,
+    "mrrAt10" : 0.413,
+    "threshold" : 0.78,
+    "thresholdTrain" : {
+      "recall" : 0.276,
+      "f1" : 0.241,
+      "precision" : 0.213
+    },
+    "thresholdTest" : {
+      "recall" : 0.294,
+      "f1" : 0.245,
+      "precision" : 0.211
+    },
+    "similarityOfTruePairs" : {
+      "n" : 177,
+      "mean" : 0.661,
+      "p50" : 0.678,
+      "p95" : 1.0,
+      "min" : -0.042,
+      "max" : 1.0
+    }
+  },
+  "triage" : {
+    "severity" : {
+      "dataset" : "Eclipse (CDT, JDT, PDE, Platform)",
+      "queries" : 2000,
+      "baseline" : {
+        "accuracy" : 0.663,
+        "macroF1" : 0.199,
+        "perClass" : {
+          "CRITICAL" : {
+            "precision" : 0.0,
+            "support" : 83,
+            "recall" : 0.0,
+            "f1" : 0.0
+          },
+          "HIGH" : {
+            "precision" : 0.0,
+            "support" : 158,
+            "recall" : 0.0,
+            "f1" : 0.0
+          },
+          "LOW" : {
+            "precision" : 0.0,
+            "support" : 434,
+            "recall" : 0.0,
+            "f1" : 0.0
+          },
+          "MEDIUM" : {
+            "precision" : 0.663,
+            "support" : 1325,
+            "recall" : 1.0,
+            "f1" : 0.797
+          }
+        },
+        "labels" : [ "CRITICAL", "HIGH", "LOW", "MEDIUM" ],
+        "confusion" : [ [ 0, 0, 0, 83 ], [ 0, 0, 0, 158 ], [ 0, 0, 0, 434 ], [ 0, 0, 0, 1325 ] ]
+      },
+      "vote" : {
+        "accuracy" : 0.677,
+        "macroF1" : 0.333,
+        "perClass" : {
+          "CRITICAL" : {
+            "precision" : 0.238,
+            "support" : 83,
+            "recall" : 0.06,
+            "f1" : 0.096
+          },
+          "HIGH" : {
+            "precision" : 0.154,
+            "support" : 158,
+            "recall" : 0.025,
+            "f1" : 0.043
+          },
+          "LOW" : {
+            "precision" : 0.59,
+            "support" : 434,
+            "recall" : 0.302,
+            "f1" : 0.399
+          },
+          "MEDIUM" : {
+            "precision" : 0.701,
+            "support" : 1325,
+            "recall" : 0.915,
+            "f1" : 0.794
+          }
+        },
+        "labels" : [ "CRITICAL", "HIGH", "LOW", "MEDIUM" ],
+        "confusion" : [ [ 5, 3, 3, 72 ], [ 4, 4, 2, 148 ], [ 1, 4, 131, 298 ], [ 11, 15, 86, 1213 ] ]
+      },
+      "decisionModel" : {
+        "queries" : 300,
+        "voteOnSameQueries" : {
+          "accuracy" : 0.683,
+          "macroF1" : 0.382,
+          "perClass" : {
+            "CRITICAL" : {
+              "precision" : 0.429,
+              "support" : 13,
+              "recall" : 0.231,
+              "f1" : 0.3
+            },
+            "HIGH" : {
+              "precision" : 0.0,
+              "support" : 24,
+              "recall" : 0.0,
+              "f1" : 0.0
+            },
+            "LOW" : {
+              "precision" : 0.6,
+              "support" : 61,
+              "recall" : 0.344,
+              "f1" : 0.437
+            },
+            "MEDIUM" : {
+              "precision" : 0.71,
+              "support" : 202,
+              "recall" : 0.896,
+              "f1" : 0.792
+            }
+          },
+          "labels" : [ "CRITICAL", "HIGH", "LOW", "MEDIUM" ],
+          "confusion" : [ [ 3, 0, 0, 10 ], [ 0, 0, 0, 24 ], [ 0, 0, 21, 40 ], [ 4, 3, 14, 181 ] ]
+        },
+        "ai" : {
+          "accuracy" : 0.607,
+          "macroF1" : 0.302,
+          "perClass" : {
+            "CRITICAL" : {
+              "precision" : 0.0,
+              "support" : 13,
+              "recall" : 0.0,
+              "f1" : 0.0
+            },
+            "HIGH" : {
+              "precision" : 0.163,
+              "support" : 24,
+              "recall" : 0.333,
+              "f1" : 0.219
+            },
+            "LOW" : {
+              "precision" : 0.563,
+              "support" : 61,
+              "recall" : 0.148,
+              "f1" : 0.234
+            },
+            "MEDIUM" : {
+              "precision" : 0.702,
+              "support" : 202,
+              "recall" : 0.817,
+              "f1" : 0.755
+            }
+          },
+          "labels" : [ "CRITICAL", "HIGH", "LOW", "MEDIUM" ],
+          "confusion" : [ [ 0, 9, 0, 4 ], [ 0, 8, 0, 16 ], [ 0, 2, 9, 50 ], [ 0, 30, 7, 165 ] ]
+        },
+        "failures" : 0,
+        "latencyMs" : {
+          "n" : 300,
+          "mean" : 514.713,
+          "p50" : 502.0,
+          "p95" : 580.0,
+          "min" : 460.0,
+          "max" : 2149.0
+        }
+      }
+    },
+    "priority" : {
+      "dataset" : "GitBugs (Jira priorities)",
+      "queries" : 2000,
+      "baseline" : {
+        "accuracy" : 0.756,
+        "macroF1" : 0.215,
+        "perClass" : {
+          "HIGH" : {
+            "precision" : 0.0,
+            "support" : 39,
+            "recall" : 0.0,
+            "f1" : 0.0
+          },
+          "LOW" : {
+            "precision" : 0.0,
+            "support" : 419,
+            "recall" : 0.0,
+            "f1" : 0.0
+          },
+          "MEDIUM" : {
+            "precision" : 0.756,
+            "support" : 1512,
+            "recall" : 1.0,
+            "f1" : 0.861
+          },
+          "URGENT" : {
+            "precision" : 0.0,
+            "support" : 30,
+            "recall" : 0.0,
+            "f1" : 0.0
+          }
+        },
+        "labels" : [ "HIGH", "LOW", "MEDIUM", "URGENT" ],
+        "confusion" : [ [ 0, 0, 39, 0 ], [ 0, 0, 419, 0 ], [ 0, 0, 1512, 0 ], [ 0, 0, 30, 0 ] ]
+      },
+      "vote" : {
+        "accuracy" : 0.773,
+        "macroF1" : 0.303,
+        "perClass" : {
+          "HIGH" : {
+            "precision" : 0.5,
+            "support" : 39,
+            "recall" : 0.026,
+            "f1" : 0.049
+          },
+          "LOW" : {
+            "precision" : 0.617,
+            "support" : 419,
+            "recall" : 0.196,
+            "f1" : 0.297
+          },
+          "MEDIUM" : {
+            "precision" : 0.784,
+            "support" : 1512,
+            "recall" : 0.967,
+            "f1" : 0.866
+          },
+          "URGENT" : {
+            "precision" : 0.0,
+            "support" : 30,
+            "recall" : 0.0,
+            "f1" : 0.0
+          }
+        },
+        "labels" : [ "HIGH", "LOW", "MEDIUM", "URGENT" ],
+        "confusion" : [ [ 1, 0, 38, 0 ], [ 1, 82, 336, 0 ], [ 0, 50, 1462, 0 ], [ 0, 1, 29, 0 ] ]
+      },
+      "decisionModel" : {
+        "queries" : 300,
+        "voteOnSameQueries" : {
+          "accuracy" : 0.777,
+          "macroF1" : 0.271,
+          "perClass" : {
+            "HIGH" : {
+              "precision" : 0.0,
+              "support" : 4,
+              "recall" : 0.0,
+              "f1" : 0.0
+            },
+            "LOW" : {
+              "precision" : 0.471,
+              "support" : 58,
+              "recall" : 0.138,
+              "f1" : 0.213
+            },
+            "MEDIUM" : {
+              "precision" : 0.795,
+              "support" : 233,
+              "recall" : 0.966,
+              "f1" : 0.872
+            },
+            "URGENT" : {
+              "precision" : 0.0,
+              "support" : 5,
+              "recall" : 0.0,
+              "f1" : 0.0
+            }
+          },
+          "labels" : [ "HIGH", "LOW", "MEDIUM", "URGENT" ],
+          "confusion" : [ [ 0, 0, 4, 0 ], [ 0, 8, 50, 0 ], [ 0, 8, 225, 0 ], [ 0, 1, 4, 0 ] ]
+        },
+        "ai" : {
+          "accuracy" : 0.447,
+          "macroF1" : 0.223,
+          "perClass" : {
+            "HIGH" : {
+              "precision" : 0.0,
+              "support" : 4,
+              "recall" : 0.0,
+              "f1" : 0.0
+            },
+            "LOW" : {
+              "precision" : 0.367,
+              "support" : 58,
+              "recall" : 0.19,
+              "f1" : 0.25
+            },
+            "MEDIUM" : {
+              "precision" : 0.772,
+              "support" : 233,
+              "recall" : 0.524,
+              "f1" : 0.624
+            },
+            "URGENT" : {
+              "precision" : 0.01,
+              "support" : 5,
+              "recall" : 0.2,
+              "f1" : 0.019
+            }
+          },
+          "labels" : [ "HIGH", "LOW", "MEDIUM", "URGENT" ],
+          "confusion" : [ [ 0, 0, 2, 2 ], [ 2, 11, 31, 14 ], [ 9, 18, 122, 84 ], [ 0, 1, 3, 1 ] ]
+        },
+        "failures" : 0,
+        "latencyMs" : {
+          "n" : 300,
+          "mean" : 870.95,
+          "p50" : 726.0,
+          "p95" : 1499.0,
+          "min" : 348.0,
+          "max" : 11716.0
+        }
+      }
+    },
+    "component" : {
+      "dataset" : "Eclipse (CDT, JDT, PDE, Platform)",
+      "queries" : 2000,
+      "baseline" : {
+        "accuracy" : 0.359,
+        "macroF1" : 0.021
+      },
+      "vote" : {
+        "accuracy" : 0.719,
+        "macroF1" : 0.41
+      }
+    }
+  },
+  "latency" : {
+    "duplicateSearchMs" : {
+      "n" : 100,
+      "mean" : 77.39,
+      "p50" : 19.0,
+      "p95" : 36.0,
+      "min" : 8.0,
+      "max" : 5679.0
+    }
+  }
+}

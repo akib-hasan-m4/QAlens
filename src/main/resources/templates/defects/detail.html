@@ -102,6 +102,16 @@
                 </form>
             </div>
 
+            <div class="ai" id="suggest-panel" th:if="${mayReport}"
+                 th:attr="hx-post=@{/o/{s}/projects/{p}/defects/{id}/suggestions(s=${slug},p=${projectId},id=${d.id})}"
+                 hx-trigger="load" hx-target="#suggest-body" hx-swap="innerHTML" hx-indicator="#suggest-spinner">
+                <h3>✦ AI suggestions</h3>
+                <small>Similar defects and triage values from past defects · confirm before applying</small>
+                <span id="suggest-spinner" class="htmx-indicator ai-spinner" role="status">
+                    <span class="spin" aria-hidden="true"></span> Searching similar defects…</span>
+                <div id="suggest-body" aria-live="polite"></div>
+            </div>
+
             <div class="card" id="history">
                 <h3>History</h3>
                 <ul class="history">

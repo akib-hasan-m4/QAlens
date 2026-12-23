@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- One similar defect: link, similarity bar, status. -->
+<th:block th:fragment="similar(x)">
+    <a th:href="@{/o/{s}/projects/{p}/defects/{id}(s=${slug},p=${projectId},id=${x.id})}" target="_blank" rel="noopener"
+       th:text="${'D' + x.id + ' ' + x.title}">D12 Expired card causes server error</a>
+    <progress class="sim-bar" max="100" th:value="${x.similarity}" th:aria-label="${'Similarity ' + x.similarity + '%'}"></progress>
+    <span class="tag"><span th:text="${'Similarity ' + x.similarity + '%'}">Similarity 91%</span> ·
+        <th:block th:text="${x.status.label()}">Triaged</th:block>
+        <th:block th:if="${x.duplicateOfId != null}" th:text="${' (duplicate of D' + x.duplicateOfId + ')'}"></th:block></span>
+</th:block>
+
+<!-- How a triage value was chosen. -->
+<th:block th:fragment="source(f)">
+    <span class="badge src-ai" th:if="${f.source.name() == 'AI'}">AI decision</span>
+    <span class="badge src-vote" th:if="${f.source.name() == 'VOTE'}">Neighbour vote</span>
+    <span class="badge src-fallback" th:if="${f.source.name() == 'AI_FALLBACK'}">Vote (AI unavailable)</span>
+</th:block>
+
+<!-- New-defect form: possible duplicates and triage hints for the text typed so far. -->
+<div th:fragment="draft" id="suggest-result">
+    <p class="muted" id="suggest-hint" th:if="${s.tooShort}">Type a title and description to see similar defects
+        and triage suggestions.</p>
+    <div class="alert err" id="suggest-error" th:if="${!s.ok and !s.tooShort}" th:text="${s.message}">Unavailable</div>
+    <th:block th:if="${s.ok}">
+        <div id="dup-list">
+            <p class="muted" id="dup-none" th:if="${#lists.isEmpty(s.duplicates)}">No existing defect looks like a
+                duplicate of this one.</p>
+            <div class="draft dup" th:each="x : ${s.duplicates}" th:id="${'dup-' + x.id}">
+                <th:block th:replace="~{defects/suggestions :: similar(${x})}"></th:block>
+                <div th:if="${mayMarkDuplicate}">
+                    <button class="btn s" type="button" th:attr="data-mark-duplicate=${x.id},data-label=${'D' + x.id + ' ' + x.title}">
+                        Mark as duplicate</button>
+                </div>
+            </div>
+        </div>
+        <h4 class="triage-h">Suggested triage
+            <small th:text="${s.aiMode ? '· AI decision model on' : '· neighbour vote'}">· neighbour vote</small></h4>
+        <p class="muted" th:if="${#lists.isEmpty(s.triage)}">No labelled defects are similar enough to suggest values.</p>
+        <div class="triage-row" th:each="f : ${s.triage}" th:id="${'suggest-' + f.field}">
+            <div class="triage-line">
+                <span><span th:text="${f.label}">Severity</span>: <b th:text="${f.valueLabel}">High</b></span>
+                <th:block th:replace="~{defects/suggestions :: source(${f})}"></th:block>
+                <button class="btn s" type="button" th:attr="data-use-field=${f.field},data-use-value=${f.value}">Use</button>
+            </div>
+            <small class="muted" th:text="${'Votes: ' + f.votes}">Votes: High 4 · Medium 1</small>
+            <small class="muted triage-note" th:text="${f.note}">4 of the 5 most similar defects.</small>
+        </div>
+    </th:block>
+</div>
+
+<!-- Filed defect: similar defects and triage suggestions compared with its current values. -->
+<div th:fragment="filed" id="suggest-result" th:with="d=${defect}">
+    <div class="alert err" id="suggest-error" th:if="${!s.ok and !s.tooShort}" th:text="${s.message}">Unavailable</div>
+    <th:block th:if="${s.ok}">
+        <h4 class="triage-h">Similar defects</h4>
+        <p class="muted" id="dup-none" th:if="${#lists.isEmpty(s.duplicates)}">No other defect looks like a duplicate
+            of this one.</p>
+        <div class="draft dup" th:each="x : ${s.duplicates}" th:id="${'dup-' + x.id}">
+            <th:block th:replace="~{defects/suggestions :: similar(${x})}"></th:block>
+            <form method="post" th:if="${d.moves.contains(T(com.qalens.domain.DefectStatus).DUPLICATE) and x.id != d.duplicateOf?.id}"
+                  th:action="@{/o/{s}/projects/{p}/defects/{id}/transition(s=${slug},p=${projectId},id=${d.id})}">
+                <input type="hidden" name="from" th:value="${d.status}">
+                <input type="hidden" name="to" value="DUPLICATE">
+                <input type="hidden" name="duplicateOfId" th:value="${x.id}">
+                <input type="hidden" name="comment" th:value="${'Marked from the similar-defects suggestions (' + x.similarity + '% similar).'}">
+                <button class="btn s" type="submit" th:text="${'Mark as duplicate of D' + x.id}">Mark as duplicate</button>
+            </form>
+        </div>
+
+        <h4 class="triage-h">Triage suggestions
+            <small th:text="${s.aiMode ? '· AI decision model on' : '· neighbour vote'}">· neighbour vote</small></h4>
+        <p class="muted" th:if="${#lists.isEmpty(s.triage)}">No labelled defects are similar enough to suggest values.</p>
+        <div class="triage-row" th:each="f : ${s.triage}" th:id="${'suggest-' + f.field}">
+            <div class="triage-line">
+                <span><span th:text="${f.label}">Severity</span>: <b th:text="${f.valueLabel}">High</b></span>
+                <th:block th:replace="~{defects/suggestions :: source(${f})}"></th:block>
+                <span class="tag" th:if="${f.matchesCurrent}">already set</span>
+                <form method="post" th:unless="${f.matchesCurrent}"
+                      th:action="@{/o/{s}/projects/{p}/defects/{id}/triage(s=${slug},p=${projectId},id=${d.id})}">
+                    <input type="hidden" th:name="${f.field}" th:value="${f.value}">
+                    <button class="btn s" type="submit">Apply</button>
+                </form>
+            </div>
+            <small class="muted" th:text="${'Votes: ' + f.votes}">Votes: High 4 · Medium 1</small>
+            <small class="muted triage-note" th:text="${f.note}">4 of the 5 most similar defects.</small>
+        </div>
+        <details class="neighbours" th:unless="${#lists.isEmpty(s.neighbours)}">
+            <summary th:text="${'Based on the ' + #lists.size(s.neighbours) + ' most similar defects'}">Based on 10</summary>
+            <table class="compact">
+                <tr><th>Defect</th><th class="num">Sim.</th><th>Severity</th><th>Priority</th><th>Component</th></tr>
+                <tr th:each="x : ${s.neighbours}">
+                    <td><a th:href="@{/o/{s}/projects/{p}/defects/{id}(s=${slug},p=${projectId},id=${x.id})}"
+                           th:text="${'D' + x.id}">D1</a></td>
+                    <td class="num" th:text="${x.similarity + '%'}">80%</td>
+                    <td th:text="${#strings.capitalize(#strings.toLowerCase(x.severity.name()))}">High</td>
+                    <td th:text="${#strings.capitalize(#strings.toLowerCase(x.priority.name()))}">High</td>
+                    <td th:text="${x.component ?: '—'}">UI</td>
+                </tr>
+            </table>
+        </details>
+    </th:block>
+</div>
+
+</body>
+</html>
