@@ -10,8 +10,8 @@
     </div>
     <h1 id="requirement-title" th:text="${requirement.title}">Title</h1>
     <div class="sub">
-        <span class="badge info" th:text="${requirement.status}">DRAFT</span>
-        <span th:text="${requirement.priority}">MEDIUM</span> priority
+        <span class="badge info" th:text="${requirement.status.label()}">Draft</span>
+        <span th:text="${requirement.priority.label()}">Medium</span> priority
     </div>
     <div class="source-ref" id="requirement-source" th:if="${requirement.sourceRef != null}">Imported from
         <span class="id" th:text="${requirement.sourceRef}">pure:keepass:1</span></div>
@@ -28,7 +28,7 @@
             <tr th:each="c : ${linkedCases}">
                 <td><a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${c.id})}"
                        th:text="${c.title}">Case</a></td>
-                <td th:text="${c.priority}">MEDIUM</td>
+                <td th:text="${c.priority.label()}">Medium</td>
                 <td th:text="${'v' + c.versionNo}">v1</td>
             </tr>
         </table>
@@ -67,7 +67,7 @@
                             </td>
                             <td class="id" th:text="${#numbers.formatDecimal(r.score, 1, 2)}">0.72</td>
                             <td>
-                                <span th:text="${r.similarity + '% similar · ' + r.priority + ' priority'}">72% similar · HIGH priority</span>
+                                <span th:text="${r.similarity + '% similar · ' + r.priority.label() + ' priority'}">72% similar · High priority</span>
                                 <span class="tag" th:unless="${#lists.isEmpty(r.covers)}"
                                       th:text="${'already covers ' + #strings.listJoin(r.covers, ', ')}">already covers SHOP-2 Pay by card</span>
                             </td>
@@ -143,7 +143,7 @@
                             <div class="field">
                                 <label th:for="|drafts${i.index}.priority|">Priority</label>
                                 <select th:field="*{drafts[__${i.index}__].priority}">
-                                    <option th:each="p : ${casePriorities}" th:value="${p}" th:text="${p}">MEDIUM</option>
+                                    <option th:each="p : ${casePriorities}" th:value="${p}" th:text="${p.label()}">Medium</option>
                                 </select>
                             </div>
                         </div>

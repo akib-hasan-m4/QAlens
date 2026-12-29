@@ -28,7 +28,7 @@
             <tr th:each="c : ${cases}">
                 <td><a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${c.id})}"
                        th:text="${c.title}">Case</a></td>
-                <td th:text="${c.priority}">MEDIUM</td>
+                <td th:text="${c.priority.label()}">Medium</td>
                 <td th:text="${'v' + c.versionNo}">v1</td>
             </tr>
         </table>

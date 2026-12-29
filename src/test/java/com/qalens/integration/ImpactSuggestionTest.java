@@ -141,7 +141,7 @@ class ImpactSuggestionTest {
                 .andExpect(content().string(not(containsString("<html"))))
                 .andExpect(content().string(containsString("Valid card payment is accepted")))
                 .andExpect(content().string(containsString("already covers SHOP-2 Pay by card")))
-                .andExpect(content().string(containsString("HIGH priority")))
+                .andExpect(content().string(containsString("High priority")))
                 .andExpect(content().string(not(containsString("Wishlist can be shared"))))
                 // already linked to this requirement, so not a suggestion
                 .andExpect(content().string(not(containsString("Declined card keeps the cart"))));

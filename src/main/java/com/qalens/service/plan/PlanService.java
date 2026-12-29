@@ -122,7 +122,7 @@ public class PlanService {
         for (SuiteView s : suiteTree.tree(projectId)) {
             List<BuilderCase> inSuite = bySuite.getOrDefault(s.id(), List.of()).stream().map(c -> {
                 TestCaseVersion v = current.get(c.getId());
-                return new BuilderCase(c.getId(), v.getTitle(), v.getPriority().name(), selected.contains(c.getId()));
+                return new BuilderCase(c.getId(), v.getTitle(), v.getPriority(), selected.contains(c.getId()));
             }).toList();
             out.add(new BuilderSuite(s.id(), s.name(), s.depth(), inSuite));
         }

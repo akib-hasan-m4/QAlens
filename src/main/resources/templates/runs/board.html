@@ -67,7 +67,7 @@
                        th:text="${e.title}">Case</a></td>
                 <td class="ver"><span th:text="${'v' + e.versionNo}">v2</span>
                     <span class="tag" th:if="${e.caseEditedSince()}" th:text="${'case now v' + e.currentVersionNo}">case now v3</span></td>
-                <td th:text="${e.priority}">MEDIUM</td>
+                <td th:text="${e.priority.label()}">Medium</td>
                 <td><th:block th:if="${e.assigneeId != null}"><span class="ava" th:text="${#strings.substring(e.assigneeName, 0, 1)}">S</span>
                     <span th:text="${e.assigneeName}">Sara</span></th:block>
                     <span class="muted" th:if="${e.assigneeId == null}">Unassigned</span></td>

@@ -15,8 +15,8 @@
         <span class="badge" th:if="${!tc.showingCurrent}">Older version (current is
             <a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${tc.id})}"
                th:text="${'v' + tc.currentVersionNo}">v2</a>)</span>
-        <span th:text="${tc.shown.priority}">MEDIUM</span> priority ·
-        <span th:text="${tc.shown.origin}">MANUAL</span>
+        <span th:text="${tc.shown.priority.label()}">Medium</span> priority ·
+        <span th:text="${tc.shown.origin.label()}">Manual</span>
     </div>
     <div class="card">
         <h3>Precondition</h3>
@@ -39,7 +39,7 @@
             <tr th:each="r : ${linked}">
                 <td><a th:href="@{/o/{s}/projects/{p}/requirements/{id}(s=${slug},p=${projectId},id=${r.id})}"
                        th:text="${(r.extKey != null ? r.extKey + ' · ' : '') + r.title}">Requirement</a></td>
-                <td th:text="${r.status}">DRAFT</td>
+                <td th:text="${r.status.label()}">Draft</td>
                 <td>
                     <form method="post" th:if="${mayEdit}"
                           th:action="@{/o/{s}/projects/{p}/cases/{c}/requirements/{r}/remove(s=${slug},p=${projectId},c=${tc.id},r=${r.id})}">
@@ -68,7 +68,7 @@
                 <td><a th:href="@{/o/{s}/projects/{p}/cases/{id}(s=${slug},p=${projectId},id=${tc.id},version=${v.versionNo})}"
                        th:text="${'v' + v.versionNo}">v1</a></td>
                 <td th:text="${v.title}">Title</td>
-                <td th:text="${v.origin}">MANUAL</td>
+                <td th:text="${v.origin.label()}">Manual</td>
                 <td th:text="${v.author}">Someone</td>
                 <td th:text="${#temporals.format(v.createdAt, 'yyyy-MM-dd HH:mm')}">2026-10-25</td>
                 <td><a class="btn s ghost" th:if="${v.versionNo != tc.currentVersionNo}"

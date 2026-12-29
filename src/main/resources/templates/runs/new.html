@@ -45,7 +45,7 @@
                 <label class="check" th:each="c : ${s.cases}">
                     <input type="checkbox" name="caseIds" th:value="${c.caseId}"
                            th:checked="${#lists.contains(form.caseIds, c.caseId)}">
-                    <span th:text="${c.title}">Case</span> <small class="muted" th:text="${c.priority}">MEDIUM</small>
+                    <span th:text="${c.title}">Case</span> <small class="muted" th:text="${c.priority.label()}">Medium</small>
                 </label>
             </fieldset>
         </div>

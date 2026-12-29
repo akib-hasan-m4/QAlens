@@ -13,7 +13,7 @@
     <div class="sub">
         <th:block th:replace="~{runs/status :: badge(${e.status})}"></th:block> ·
         <span th:text="${e.assigneeName != null ? 'Assigned to ' + e.assigneeName : 'Unassigned'}">Unassigned</span> ·
-        <span th:text="${e.priority}">MEDIUM</span>
+        <span th:text="${e.priority.label()}">Medium</span>
     </div>
     <div class="alert ok" id="notice" th:if="${notice}" th:text="${notice}">Saved</div>
     <div class="alert err" id="result-error" th:if="${error}" th:text="${error}">Error</div>

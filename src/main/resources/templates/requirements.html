@@ -33,8 +33,8 @@
                 <td class="id" th:text="${r.extKey}">REQ-1</td>
                 <td><a th:href="@{/o/{s}/projects/{p}/requirements/{id}(s=${slug},p=${projectId},id=${r.id})}"
                        th:text="${r.title}">Title</a></td>
-                <td><span class="badge info" th:text="${r.status}">DRAFT</span></td>
-                <td th:text="${r.priority}">MEDIUM</td>
+                <td><span class="badge info" th:text="${r.status.label()}">Draft</span></td>
+                <td th:text="${r.priority.label()}">Medium</td>
             </tr>
         </table>
     </div>

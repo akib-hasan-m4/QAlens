@@ -16,14 +16,14 @@
         <div class="field">
             <label for="status">Status</label>
             <select id="status" th:field="*{status}">
-                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">DRAFT</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label()}">Draft</option>
             </select>
             <div class="alert err" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Invalid</div>
         </div>
         <div class="field">
             <label for="priority">Priority</label>
             <select id="priority" th:field="*{priority}">
-                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}">MEDIUM</option>
+                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.label()}">Medium</option>
             </select>
             <div class="alert err" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}">Invalid</div>
         </div>

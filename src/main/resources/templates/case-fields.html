@@ -11,7 +11,7 @@
         <div class="field">
             <label for="priority">Priority</label>
             <select id="priority" th:field="*{priority}">
-                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}">MEDIUM</option>
+                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.label()}">Medium</option>
             </select>
             <div class="alert err" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}">Invalid</div>
         </div>

@@ -41,13 +41,13 @@
                     </tr>
                     <tr id="field-priority" th:attr="data-changed=${d.priorityChanged}">
                         <td>Priority</td>
-                        <td th:classappend="${d.priorityChanged} ? 'del'" th:text="${d.from.priority}">LOW</td>
-                        <td th:classappend="${d.priorityChanged} ? 'add'" th:text="${d.to.priority}">HIGH</td>
+                        <td th:classappend="${d.priorityChanged} ? 'del'" th:text="${d.from.priority.label()}">Low</td>
+                        <td th:classappend="${d.priorityChanged} ? 'add'" th:text="${d.to.priority.label()}">High</td>
                     </tr>
                     <tr id="field-origin" th:attr="data-changed=${d.originChanged}">
                         <td>Origin</td>
-                        <td th:classappend="${d.originChanged} ? 'del'" th:text="${d.from.origin}">MANUAL</td>
-                        <td th:classappend="${d.originChanged} ? 'add'" th:text="${d.to.origin}">MANUAL</td>
+                        <td th:classappend="${d.originChanged} ? 'del'" th:text="${d.from.origin.label()}">Manual</td>
+                        <td th:classappend="${d.originChanged} ? 'add'" th:text="${d.to.origin.label()}">Manual</td>
                     </tr>
                 </table>
             </div>
