@@ -50,7 +50,8 @@
                 <a th:href="@{/o/{s}/projects/{id}/defects(s=${shell.orgSlug},id=${shell.project.id})}"
                    th:classappend="${section == 'defects'} ? 'on'">Defects</a>
                 <h6>Insight</h6>
-                <span class="soon" aria-disabled="true">Coverage <small>soon</small></span>
+                <a th:href="@{/o/{s}/projects/{id}/traceability(s=${shell.orgSlug},id=${shell.project.id})}"
+                   th:classappend="${section == 'coverage'} ? 'on'">Coverage</a>
                 <th:block th:if="${shell.mayManageProject()}">
                     <h6>Manage</h6>
                     <a th:href="@{/o/{s}/projects/{id}/settings(s=${shell.orgSlug},id=${shell.project.id})}"

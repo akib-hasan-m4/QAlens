@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Coverage')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'coverage')}">
+<main th:with="base=${'/o/' + slug + '/projects/' + projectId}">
+    <div class="crumbs">
+        <a th:href="@{${base}}" th:text="${shell.project.name}">Project</a> / Coverage
+    </div>
+    <h1>Traceability &amp; coverage</h1>
+    <p class="sub" id="coverage-summary"
+       th:text="${matrix.totals.total + (matrix.totals.total == 1 ? ' requirement · ' : ' requirements · ')
+                + matrix.totals.covered + ' covered (' + matrix.totals.percent() + '%) · '
+                + matrix.totals.gaps() + (matrix.totals.gaps() == 1 ? ' gap · ' : ' gaps · ')
+                + matrix.totals.failing + ' failing'}">12 requirements · 9 covered (75%) · 3 gaps · 1 failing</p>
+    <div class="card">
+        <form class="actions" method="get" id="coverage-filter" th:action="@{${base + '/traceability'}}">
+            <label for="show">Show</label>
+            <select id="show" name="show">
+                <option value="all" th:selected="${filter.show == 'all'}">All requirements</option>
+                <option value="gaps" th:selected="${filter.show == 'gaps'}">Gaps only</option>
+                <option value="failing" th:selected="${filter.show == 'failing'}">Currently failing</option>
+            </select>
+            <label for="q">Search</label>
+            <input class="input narrow-input" id="q" name="q" type="search" maxlength="100" th:value="${filter.q}"
+                   placeholder="Title or key">
+            <label class="check"><input type="checkbox" name="deprecated" value="true"
+                                        th:checked="${filter.deprecated}"> Show deprecated</label>
+            <button class="btn" type="submit">Apply</button>
+        </form>
+    </div>
+    <div class="card">
+        <p id="no-requirements" th:if="${matrix.rows.isEmpty()}">No requirements match.</p>
+        <table id="matrix" th:unless="${matrix.rows.isEmpty()}">
+            <tr><th>Requirement</th><th class="num">Linked cases</th><th>Latest result</th><th>Status</th></tr>
+            <th:block th:each="row : ${matrix.rows}" th:with="r=${row.requirement}">
+                <tr th:id="${'req-' + r.id}" th:classappend="${!row.cases.isEmpty()} ? 'has-cases'">
+                    <td><span class="id" th:if="${r.extKey != null}" th:text="${r.extKey}">R10</span>
+                        <a th:href="@{${base + '/requirements/' + r.id}}" th:text="${r.title}">Title</a></td>
+                    <td class="num" th:text="${r.cases}">4</td>
+                    <td><th:block th:if="${r.latest != null}"
+                                  th:insert="~{runs/status :: badge(${r.latest})}"></th:block>
+                        <span class="muted" th:if="${r.latest == null}">—</span></td>
+                    <td th:switch="${r.status.name()}">
+                        <span th:case="'COVERED'" th:text="${r.status.label()}">Covered</span>
+                        <span th:case="'NEVER_PASSED'" class="badge block" th:text="${r.status.label()}">Never passed</span>
+                        <th:block th:case="*">
+                            <span class="badge fail" th:text="${r.status.label()}">No cases</span>
+                            <a class="tag" th:if="${mayEdit}" th:href="@{${base + '/requirements/' + r.id}}">Add cases</a>
+                        </th:block>
+                    </td>
+                </tr>
+                <tr class="cases-row" th:unless="${row.cases.isEmpty()}">
+                    <td colspan="4">
+                        <details>
+                            <summary th:text="${row.cases.size() == 1 ? 'Show 1 case' : 'Show ' + row.cases.size() + ' cases'}">Show 4 cases</summary>
+                            <table class="compact">
+                                <tr><th>Case</th><th>Latest result</th><th>Version tested</th><th>Run</th><th>Date</th></tr>
+                                <tr th:each="c : ${row.cases}">
+                                    <td><span class="id" th:text="${'C' + c.caseId}">C1</span>
+                                        <a th:href="@{${base + '/cases/' + c.caseId}}" th:text="${c.title}">Case</a></td>
+                                    <td><a th:if="${c.executionId != null}"
+                                           th:href="@{${base + '/runs/' + c.runId + '/executions/' + c.executionId}}"><th:block
+                                            th:insert="~{runs/status :: badge(${c.latest})}"></th:block></a>
+                                        <th:block th:if="${c.executionId == null}"
+                                                  th:insert="~{runs/status :: badge(${c.latest})}"></th:block></td>
+                                    <td><th:block th:if="${c.testedVersion != null}">
+                                        <span th:text="${'v' + c.testedVersion}">v1</span>
+                                        <span class="badge block" th:if="${c.outdated()}"
+                                              th:text="${'Older version, now v' + c.currentVersion}">Older version</span>
+                                    </th:block></td>
+                                    <td><a th:if="${c.runId != null}" th:href="@{${base + '/runs/' + c.runId}}"
+                                           th:text="${c.runName}">Run</a></td>
+                                    <td class="ver" th:text="${c.executedAt != null ? #temporals.format(c.executedAt, 'yyyy-MM-dd HH:mm') : ''}">2026-12-01</td>
+                                </tr>
+                            </table>
+                        </details>
+                    </td>
+                </tr>
+            </th:block>
+        </table>
+        <nav class="pager" aria-label="Pages" th:if="${matrix.pages > 1}">
+            <a class="btn s" rel="prev" th:if="${matrix.page > 1}"
+               th:href="@{${base + '/traceability'}(show=${filter.show},q=${filter.q},deprecated=${filter.deprecated},page=${matrix.page - 1})}">Previous</a>
+            <span class="muted" th:text="${'Page ' + matrix.page + ' of ' + matrix.pages + ' · ' + matrix.matches + ' requirements'}">Page 1 of 2</span>
+            <a class="btn s" rel="next" th:if="${matrix.page < matrix.pages}"
+               th:href="@{${base + '/traceability'}(show=${filter.show},q=${filter.q},deprecated=${filter.deprecated},page=${matrix.page + 1})}">Next</a>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

@@ -198,3 +198,11 @@ td.id { white-space: nowrap; }
 .neighbours th:nth-child(3), .neighbours td:nth-child(3),
 .neighbours th:nth-child(4), .neighbours td:nth-child(4) { width: 54px; }
 .neighbours td:nth-child(5) { overflow-wrap: anywhere; }
+
+/* M2: traceability matrix; a requirement's cases sit in a full-width row under it */
+#matrix tr.has-cases > td { border-bottom: 0; padding-bottom: 4px; }
+#matrix .cases-row > td { padding-top: 0; }
+#matrix .cases-row summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+#matrix .cases-row table { margin: 6px 0; }
+.pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 14px; }
+.pager .btn { display: inline-block; }
