@@ -206,3 +206,17 @@ td.id { white-space: nowrap; }
 #matrix .cases-row table { margin: 6px 0; }
 .pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 14px; }
 .pager .btn { display: inline-block; }
+
+/* M13: scenario suggestions beside the matrix */
+#scenario-side { position: sticky; top: 18px; }
+#scenario-title:focus { outline: none; }
+.scenario-for { margin: 6px 0; font-size: 13px; overflow-wrap: anywhere; }
+.alert.warn { background: #fef3c7; color: #92400e; }
+.scenario { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 400; }
+.scenario input { width: auto; margin-top: 3px; }
+.scenario small { display: block; margin-top: 2px; }
+.ai .scenario small.muted { color: var(--muted); }
+.status-cell form { margin: 6px 0 0; }
+.status-cell .btn { white-space: nowrap; }
+@media (max-width:860px) { #scenario-side { position: static; order: -1; } }
+.btn:disabled { opacity: .6; cursor: default; }

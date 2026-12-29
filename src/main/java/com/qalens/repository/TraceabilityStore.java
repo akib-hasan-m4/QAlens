@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -90,6 +91,14 @@ public class TraceabilityStore {
                 (rs, i) -> new CoverageRow(rs.getLong("id"), rs.getString("ext_key"), rs.getString("title"),
                         rs.getInt("cases"), ranked(rs.getInt("worst")),
                         CoverageStatus.of(rs.getInt("cases"), rs.getInt("ever_passed"))));
+    }
+
+    /** The coverage of one requirement, deprecated or not; empty when it is not in the project. */
+    @Transactional(readOnly = true)
+    public Optional<CoverageStatus> status(Long projectId, Long requirementId) {
+        return jdbc.query(COVERAGE + "select cases, ever_passed from coverage where id = :id",
+                params(projectId, true).addValue("id", requirementId),
+                (rs, i) -> CoverageStatus.of(rs.getInt(1), rs.getInt(2))).stream().findFirst();
     }
 
     /** The cases linked to these requirements, each with its latest result. */

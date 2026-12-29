@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Suggested scenarios')}"></head>
+<body th:replace="~{layout/base :: shell(~{::main}, 'coverage')}">
+<main>
+    <div class="crumbs">
+        <a th:href="@{/o/{s}/projects/{p}/traceability(s=${slug},p=${projectId})}">Coverage</a> / Suggested scenarios
+    </div>
+    <div th:fragment="panel" class="ai" id="scenario-result"
+         th:with="base=${'/o/' + slug + '/projects/' + projectId}">
+        <!-- htmx focuses an autofocus element after a swap, which also scrolls the panel into view -->
+        <h3 tabindex="-1" autofocus id="scenario-title"
+            th:text="${'✦ Suggested scenarios — ' + (s.extKey ?: 'requirement')}">✦ Suggested scenarios — R15</h3>
+        <small>Gap found by SQL; scenarios proposed by AI</small>
+        <p class="scenario-for"><a th:href="@{${base + '/requirements/' + s.requirementId}}" th:text="${s.title}">Title</a></p>
+        <p class="alert warn" id="scenario-open-cases" th:if="${s.gap and s.hasOpenCases()}">
+            <span th:text="${'Already linked: ' + s.untested + ' untested, ' + s.failing + ' failing, ' + s.blocked + ' blocked.'}">Already linked: 2 untested, 1 failing, 0 blocked.</span>
+            Running or fixing these may close the gap without new cases.</p>
+        <th:block th:unless="${s.ok}">
+            <div class="alert err" id="scenario-error" th:text="${s.message}">The AI model is not available.</div>
+            <a class="btn s" th:if="${s.gap}" th:href="@{${base + '/suites'}}">Write test cases by hand</a>
+        </th:block>
+        <!-- #ai-card: the requirement page opens at the draft review -->
+        <form method="post" id="scenario-form" th:if="${s.ok}" data-busy="Writing test steps…"
+              th:action="@{${base + '/requirements/' + s.requirementId + '/drafts/from-scenarios#ai-card'}}">
+            <label class="draft scenario" th:each="x : ${s.scenarios}">
+                <input type="checkbox" name="scenario" th:value="${x.title}">
+                <span><b th:text="${x.title}">Webhook retried after HTTP 5xx</b>
+                    <small class="muted" th:text="${x.reason}">Why it matters</small></span>
+            </label>
+            <p class="muted">Tick the useful ones. The AI writes the steps next, and nothing is saved until you accept
+                the drafts. This takes up to a minute.</p>
+            <button class="btn p s" id="scenario-drafts" type="submit">Turn into drafts</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

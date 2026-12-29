@@ -28,6 +28,7 @@
             <button class="btn" type="submit">Apply</button>
         </form>
     </div>
+    <div th:class="${mayEdit and matrix.totals.gaps() > 0} ? 'grid coverage-grid'">
     <div class="card">
         <p id="no-requirements" th:if="${matrix.rows.isEmpty()}">No requirements match.</p>
         <table id="matrix" th:unless="${matrix.rows.isEmpty()}">
@@ -40,13 +41,20 @@
                     <td><th:block th:if="${r.latest != null}"
                                   th:insert="~{runs/status :: badge(${r.latest})}"></th:block>
                         <span class="muted" th:if="${r.latest == null}">—</span></td>
-                    <td th:switch="${r.status.name()}">
+                    <td class="status-cell"><th:block th:switch="${r.status.name()}">
                         <span th:case="'COVERED'" th:text="${r.status.label()}">Covered</span>
                         <span th:case="'NEVER_PASSED'" class="badge block" th:text="${r.status.label()}">Never passed</span>
                         <th:block th:case="*">
                             <span class="badge fail" th:text="${r.status.label()}">No cases</span>
                             <a class="tag" th:if="${mayEdit}" th:href="@{${base + '/requirements/' + r.id}}">Add cases</a>
-                        </th:block>
+                        </th:block></th:block>
+                        <form method="post" th:if="${mayEdit and r.status.gap}"
+                              th:action="@{${base + '/requirements/' + r.id + '/suggest-scenarios'}}"
+                              th:attr="hx-post=@{${base + '/requirements/' + r.id + '/suggest-scenarios'}}"
+                              hx-target="#scenario-panel" hx-swap="innerHTML" hx-indicator="#scenario-spinner"
+                              hx-sync="#scenario-panel:replace" hx-disabled-elt="find button">
+                            <button class="btn s" type="submit" th:attr="aria-label=${'Suggest scenarios for ' + r.title}">Suggest scenarios</button>
+                        </form>
                     </td>
                 </tr>
                 <tr class="cases-row" th:unless="${row.cases.isEmpty()}">
@@ -85,6 +93,16 @@
             <a class="btn s" rel="next" th:if="${matrix.page < matrix.pages}"
                th:href="@{${base + '/traceability'}(show=${filter.show},q=${filter.q},deprecated=${filter.deprecated},page=${matrix.page + 1})}">Next</a>
         </nav>
+    </div>
+    <div id="scenario-side" th:if="${mayEdit and matrix.totals.gaps() > 0}">
+        <span id="scenario-spinner" class="htmx-indicator ai-spinner" role="status">
+            <span class="spin" aria-hidden="true"></span> Looking for missing scenarios… this can take up to a minute
+        </span>
+        <div id="scenario-panel" aria-live="polite">
+            <div class="ai"><h3>✦ Suggested scenarios</h3>
+                <p class="muted">Press “Suggest scenarios” on a gap to see which tests may be missing.</p></div>
+        </div>
+    </div>
     </div>
 </main>
 </body>

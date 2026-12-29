@@ -19,6 +19,9 @@ public class AiCallService {
     /** Matches the {@code output_ref} written by the impact matcher, e.g. {@code candidates=5,embedded=2}. */
     private static final Pattern CANDIDATE_COUNT = Pattern.compile("candidates=(\\d+),embedded=\\d+");
 
+    /** Matches the {@code output_ref} written by the scenario generator, e.g. {@code scenarios=4,dropped=1}. */
+    private static final Pattern SCENARIO_COUNTS = Pattern.compile("scenarios=(\\d+),dropped=(\\d+)");
+
     private final AiCallLogRepository calls;
 
     public AiCallService(AiCallLogRepository calls) {
@@ -37,6 +40,7 @@ public class AiCallService {
         Integer drafts = null;
         Integer dropped = null;
         Integer candidates = null;
+        Integer scenarios = null;
         if (log.getOutputRef() != null) {
             Matcher m = DRAFT_COUNTS.matcher(log.getOutputRef());
             if (m.matches()) {
@@ -47,9 +51,14 @@ public class AiCallService {
             if (c.matches()) {
                 candidates = Integer.valueOf(c.group(1));
             }
+            Matcher s = SCENARIO_COUNTS.matcher(log.getOutputRef());
+            if (s.matches()) {
+                scenarios = Integer.valueOf(s.group(1));
+                dropped = Integer.valueOf(s.group(2));
+            }
         }
         return new AiCallView(log.getCreatedAt(), log.getFeature(), log.getModel(), log.getPromptVersion(),
                 log.getStatus(), log.getTokensIn(), log.getTokensOut(), log.getLatencyMs(), drafts, dropped,
-                candidates, log.getErrorMessage());
+                candidates, scenarios, log.getErrorMessage());
     }
 }

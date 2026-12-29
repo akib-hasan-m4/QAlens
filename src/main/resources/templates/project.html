@@ -33,10 +33,11 @@
                 <td class="id" th:text="${#numbers.formatDecimal(c.latencyMs / 1000.0, 1, 1) + ' s'}">4.1 s</td>
                 <td class="id">
                     <span th:if="${c.drafts != null}" th:text="${c.drafts + ' drafts'}">4 drafts</span>
+                    <span th:if="${c.scenarios != null}" th:text="${c.scenarios + (c.scenarios == 1 ? ' scenario' : ' scenarios')}">4 scenarios</span>
                     <span class="tag" th:if="${c.dropped != null and c.dropped > 0}"
                           th:text="${'(' + c.dropped + ' dropped)'}">(1 dropped)</span>
                     <span th:if="${c.candidates != null}" th:text="${c.candidates + (c.candidates == 1 ? ' case' : ' cases')}">5 cases</span>
-                    <span th:if="${c.drafts == null and c.candidates == null}">–</span>
+                    <span th:if="${c.drafts == null and c.candidates == null and c.scenarios == null}">–</span>
                 </td>
             </tr>
         </table>

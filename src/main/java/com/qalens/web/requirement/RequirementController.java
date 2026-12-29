@@ -1,5 +1,6 @@
 package com.qalens.web.requirement;
 
+import com.qalens.common.RuleViolationException;
 import com.qalens.domain.CasePriority;
 import com.qalens.domain.RequirementPriority;
 import com.qalens.domain.RequirementStatus;
@@ -14,6 +15,7 @@ import com.qalens.service.requirement.RequirementService;
 import com.qalens.service.requirement.RequirementView;
 import com.qalens.service.testcase.SuiteService;
 import com.qalens.service.requirement.TraceLinkService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
@@ -103,6 +105,23 @@ public class RequirementController {
             model.addAttribute("projectId", projectId);
             model.addAttribute("requirementId", id);
             return "requirement :: ai-panel";
+        }
+        return view(slug, projectId, id, model);
+    }
+
+    /** Drafts for the scenarios ticked on the coverage page, opened in the same review form. */
+    @PostMapping("/{id}/drafts/from-scenarios")
+    String fromScenarios(@PathVariable String slug, @PathVariable Long projectId, @PathVariable Long id,
+                         HttpServletRequest request, Model model, HttpServletResponse response) {
+        // read raw: binding to a List would split a single title at its commas
+        String[] picked = request.getParameterValues("scenario");
+        try {
+            GeneratedDrafts generated = aiDrafts.generateFromScenarios(projectId, id,
+                    picked == null ? List.of() : List.of(picked));
+            addPanel(projectId, generated.ok(), generated.message(), generated.dropped(), generated.form(), model);
+        } catch (RuleViolationException e) {
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            addPanel(projectId, false, e.getMessage(), 0, new DraftsForm(), model);
         }
         return view(slug, projectId, id, model);
     }

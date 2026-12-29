@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
@@ -22,7 +23,20 @@ public class CaseGenerator {
     }
 
     public GenerationResult generate(Long projectId, String requirementKey, String title, String body) {
-        AiPrompt prompt = CaseGenerationPrompt.of(requirementKey, title, body);
+        return run(projectId, CaseGenerationPrompt.of(requirementKey, title, body), DraftParser.MAX_DRAFTS);
+    }
+
+    /** One draft per scenario the user chose. A scenario the model skipped counts as dropped. */
+    public GenerationResult generateFor(Long projectId, String requirementKey, String title, String body,
+                                        List<String> scenarios) {
+        GenerationResult result = run(projectId, ScenarioCasePrompt.of(requirementKey, title, body, scenarios),
+                scenarios.size());
+        int missing = scenarios.size() - result.drafts().size();
+        return result.status() == GenerationResult.Status.OK && missing > result.dropped()
+                ? GenerationResult.ok(result.drafts(), missing) : result;
+    }
+
+    private GenerationResult run(Long projectId, AiPrompt prompt, int maxDrafts) {
         String hash = sha256(prompt.system() + "\n" + prompt.user());
         long started = System.nanoTime();
         AiCompletion completion;
@@ -36,7 +50,7 @@ public class CaseGenerator {
         }
         long latency = elapsedMs(started);
         try {
-            DraftParser.Result parsed = DraftParser.parse(completion.text());
+            DraftParser.Result parsed = DraftParser.parse(completion.text(), maxDrafts);
             if (parsed.drafts().isEmpty()) {
                 throw new AiOutputException("The model answer contained no usable test cases");
             }

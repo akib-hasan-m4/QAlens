@@ -28,6 +28,11 @@ final class DraftParser {
 
     /** @throws AiOutputException when the text is not JSON in a recognised shape */
     static Result parse(String text) {
+        return parse(text, MAX_DRAFTS);
+    }
+
+    /** Drafts past {@code max} are dropped. */
+    static Result parse(String text, int max) {
         if (text == null || text.isBlank()) {
             throw new AiOutputException("The model returned an empty answer");
         }
@@ -48,7 +53,7 @@ final class DraftParser {
         Set<String> titles = new HashSet<>();
         int dropped = 0;
         for (JsonNode node : cases) {
-            CaseDraft draft = drafts.size() >= MAX_DRAFTS ? null : toDraft(node);
+            CaseDraft draft = drafts.size() >= max ? null : toDraft(node);
             if (draft == null || !titles.add(draft.title().toLowerCase(Locale.ROOT))) {
                 dropped++;
             } else {
@@ -111,7 +116,7 @@ final class DraftParser {
     }
 
     /** Models sometimes wrap JSON in a markdown fence even in JSON mode. */
-    private static String stripFence(String text) {
+    static String stripFence(String text) {
         String t = text.strip();
         if (t.startsWith("```")) {
             int firstNewline = t.indexOf('\n');

@@ -3,7 +3,9 @@ package com.qalens.service.ai;
 import com.qalens.ai.CaseDraft;
 import com.qalens.ai.CaseGenerator;
 import com.qalens.ai.GenerationResult;
+import com.qalens.ai.Scenario;
 import com.qalens.common.ResourceNotFoundException;
+import com.qalens.common.RuleViolationException;
 import com.qalens.domain.Requirement;
 import com.qalens.repository.RequirementRepository;
 import com.qalens.repository.TestSuiteRepository;
@@ -42,7 +44,31 @@ public class AiDraftService {
     public GeneratedDrafts generate(Long projectId, Long requirementId) {
         Requirement r = requirements.findByIdAndProjectId(requirementId, projectId)
                 .orElseThrow(ResourceNotFoundException::new);
-        GenerationResult result = generator.generate(projectId, r.getExtKey(), r.getTitle(), r.getBody());
+        return toDrafts(generator.generate(projectId, r.getExtKey(), r.getTitle(), r.getBody()));
+    }
+
+    /**
+     * Drafts for the scenarios picked in the coverage panel (M13), one each. The titles come back from the page, so
+     * they are checked again here. Not transactional, as {@link #generate}.
+     */
+    @PreAuthorize("@projectAccess.hasRole(#projectId, 'ADMIN', 'QA_LEAD', 'TESTER')")
+    public GeneratedDrafts generateFromScenarios(Long projectId, Long requirementId, List<String> scenarios) {
+        Requirement r = requirements.findByIdAndProjectId(requirementId, projectId)
+                .orElseThrow(ResourceNotFoundException::new);
+        List<String> picked = scenarios == null ? List.of()
+                : scenarios.stream().map(String::strip).filter(s -> !s.isEmpty()).distinct().toList();
+        if (picked.isEmpty()) {
+            throw new RuleViolationException("Tick at least one scenario to turn into a draft");
+        }
+        if (picked.size() > Scenario.MAX_PER_REQUEST
+                || picked.stream().anyMatch(s -> s.length() > Scenario.MAX_TITLE)) {
+            throw new RuleViolationException("Pick at most " + Scenario.MAX_PER_REQUEST
+                    + " scenarios, each at most " + Scenario.MAX_TITLE + " characters long");
+        }
+        return toDrafts(generator.generateFor(projectId, r.getExtKey(), r.getTitle(), r.getBody(), picked));
+    }
+
+    private static GeneratedDrafts toDrafts(GenerationResult result) {
         DraftsForm form = new DraftsForm();
         if (result.status() != GenerationResult.Status.OK) {
             return new GeneratedDrafts(false, result.message(), 0, form);

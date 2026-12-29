@@ -23,12 +23,20 @@ class StubAiClient implements AiClient {
                "steps":[{"action":"Enter the largest allowed value","expected":"The value is accepted"}]}
             ]}""";
 
+    static final String CANNED_SCENARIOS = """
+            {"scenarios":[
+              {"title":"Main flow completes with valid data","reason":"It is what the requirement promises."},
+              {"title":"Expired input is refused with a clear message","reason":"People must know what to fix."},
+              {"title":"Largest allowed value is accepted","reason":"Limits are where mistakes hide."}
+            ]}""";
+
     private static final Set<String> STOP_WORDS = Set.of("the", "and", "for", "with", "are", "is", "was", "can",
             "not", "any", "into", "from", "that", "this", "its", "has", "have", "shows", "show");
 
     @Override
     public AiCompletion complete(AiPrompt prompt) {
-        return new AiCompletion(CANNED, "stub", 0, 0);
+        return new AiCompletion(ScenarioPrompt.FEATURE.equals(prompt.feature()) ? CANNED_SCENARIOS : CANNED, "stub",
+                0, 0);
     }
 
     /** Always the first option, so tests can tell a model decision from a neighbour vote. */

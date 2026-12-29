@@ -11,6 +11,7 @@
     <script th:src="@{/webjars/htmx.org/2.0.4/dist/htmx.min.js}" defer></script>
     <script th:src="@{/js/csrf.js}" defer></script>
     <script th:src="@{/js/htmx-errors.js}" defer></script>
+    <script th:src="@{/js/busy-submit.js}" defer></script>
 </head>
 <!-- Signed-in pages: <body th:replace="~{layout/base :: shell(~{::main}, 'section')}"><main>...</main></body> -->
 <body th:fragment="shell(content, section)">
