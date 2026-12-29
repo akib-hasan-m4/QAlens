@@ -1,7 +1,9 @@
 package com.qalens.config;
 
 import com.qalens.repository.OrganizationRepository;
-import com.qalens.security.QalensUserDetails;
+import com.qalens.security.LoginSuccessHandler;
+import com.qalens.security.LoginThrottle;
+import com.qalens.security.LoginThrottleFilter;
 import com.qalens.tenant.TenantContext;
 import com.qalens.tenant.TenantFilter;
 import com.qalens.tenant.TenantResolver;
@@ -16,10 +18,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
-import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+import org.springframework.security.web.savedrequest.RequestCache;
 
 @Configuration
 @EnableWebSecurity
@@ -35,16 +37,19 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, TenantResolver tenantResolver,
                                     OrganizationRepository organizations, TenantContext tenantContext,
-                                    SessionRegistry sessionRegistry) throws Exception {
+                                    SessionRegistry sessionRegistry, LoginThrottle loginThrottle) throws Exception {
+        RequestCache requestCache = LoginSuccessHandler.pageRequestCache();
+        LoginThrottleFilter throttleFilter = new LoginThrottleFilter(loginThrottle);
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/css/**", "/js/**", "/error", "/actuator/health/**").permitAll()
                         .anyRequest().authenticated())
+                .requestCache(cache -> cache.requestCache(requestCache))
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
                         .usernameParameter("email")
-                        .successHandler(orgLandingHandler())
+                        .successHandler(new LoginSuccessHandler(requestCache, throttleFilter))
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout
@@ -52,6 +57,7 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?logout")
                         .invalidateHttpSession(true)
                         .deleteCookies(SESSION_COOKIE))
+                .addFilterBefore(throttleFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new TenantFilter(tenantResolver, organizations, tenantContext), AuthorizationFilter.class)
                 .sessionManagement(sm -> sm
                         .sessionFixation(fix -> fix.changeSessionId())
@@ -65,15 +71,6 @@ public class SecurityConfig {
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.SAME_ORIGIN))
                         .permissionsPolicyHeader(pp -> pp.policy("camera=(), microphone=(), geolocation=()")));
         return http.build();
-    }
-
-    private AuthenticationSuccessHandler orgLandingHandler() {
-        return (request, response, authentication) -> {
-            var principal = (QalensUserDetails) authentication.getPrincipal();
-            var delegate = new SimpleUrlAuthenticationSuccessHandler("/o/" + principal.getOrgSlug() + "/");
-            delegate.setAlwaysUseDefaultTargetUrl(true);
-            delegate.onAuthenticationSuccess(request, response, authentication);
-        };
     }
 
     @Bean

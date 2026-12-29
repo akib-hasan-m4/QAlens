@@ -8,6 +8,7 @@
         <h1>Sign in</h1>
         <p class="sub">Use your organisation account.</p>
         <div class="alert err" th:if="${param.error}">Invalid email or password.</div>
+        <div class="alert err" th:if="${param.locked}">Too many attempts. Try again in a few minutes.</div>
         <div class="alert ok" th:if="${param.logout}">You have been signed out.</div>
         <div class="alert err" th:if="${param.expired}">Your session has ended. Sign in again.</div>
         <div class="field">

@@ -50,6 +50,14 @@ server:
       enabled: false
 
 qalens:
+  login:
+    # failed logins within the window before further attempts are refused; an office can share one address, so the
+    # per-address limit is higher. Behind a reverse proxy every user has the proxy's address: configure
+    # server.forward-headers-strategy there, with only that proxy trusted.
+    max-failures-per-email: 5
+    max-failures-per-ip: 30
+    window: 10m
+    keep-days: 30
   evidence:
     # result evidence on disk, named by SHA-256; keep it out of the web root and back it up with the database
     dir: ${QALENS_EVIDENCE_DIR:./data/evidence}
